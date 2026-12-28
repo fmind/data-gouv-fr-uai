@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/fmind/uai"
-	"github.com/fmind/uai/secrets"
 
 	datagouv "github.com/fmind/data-gouv-fr-uai"
 )
@@ -32,9 +31,6 @@ func New(opts Options) (*uai.App, error) {
 		dlDir = "."
 	}
 	clientOpts := opts.ClientOpts
-	if clientOpts.Secrets == nil {
-		clientOpts.Secrets = &secrets.Resolver{EnvPrefix: "DATA_GOUV_FR"}
-	}
 	client, err := datagouv.NewClient(clientOpts)
 	if err != nil {
 		return nil, err
@@ -95,6 +91,11 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		Auth:           uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
 		SupportsFields: true,
 		KeepRequired:   []string{"id"},
+		CursorParam:    "page",
+		Examples: []uai.Example{{
+			Name:  "dvf-search",
+			Input: map[string]any{"q": "dvf", "page_size": 5},
+		}},
 	}, func(ctx context.Context, in datagouv.SearchDatasetsInput) (uai.Page[datagouv.Dataset], error) {
 		uai.SetResponseMeta(ctx, uai.ResponseMeta{CacheMaxAge: 5 * time.Minute})
 		return client.SearchDatasets(ctx, in)
@@ -127,6 +128,10 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		HTTPMethod:  http.MethodGet,
 		HTTPPath:    "/v1/tabular/{resource_id}",
 		Annotations: uai.ReadOnlyAnnotations(),
+		Examples: []uai.Example{{
+			Name:  "filter-departement",
+			Input: map[string]any{"resource_id": "851d342f-9c96-41c1-924a-11a7a7aae8a6", "filters": map[string]string{"code_geo": "01"}, "page_size": 5},
+		}},
 	}, func(ctx context.Context, in datagouv.QueryTabularInput) (datagouv.TabularResult, error) {
 		uai.SetResponseMeta(ctx, uai.ResponseMeta{CacheMaxAge: 5 * time.Minute})
 		return client.QueryTabular(ctx, in)

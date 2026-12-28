@@ -10,9 +10,9 @@ See [CONTEXT.md](CONTEXT.md) for background context and agreed assumptions.
 
 ## Modules
 
-| Module                                         | Summary                                                                                         | Total | Implemented | Todo | Skipped | Broken |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----: | ----------: | ---: | ------: | -----: |
-| [data.gouv.fr UAI Six-Surface Pilot](pilot.md) | End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai. |     5 |           5 |    0 |       0 |      0 |
+| Module                                         | Summary                                                                                                       | Total | Implemented | Todo | Skipped | Broken |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----: | ----------: | ---: | ------: | -----: |
+| [data.gouv.fr UAI Six-Surface Pilot](pilot.md) | End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest. |     5 |           5 |    0 |       0 |      0 |
 
 ## Tags
 

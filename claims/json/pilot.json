@@ -28,7 +28,7 @@
         "path": "claim_pilot_test.go"
       },
       "status": "implemented",
-      "summary": "Validates skills/data-gouv-fr/ (including assets/bf-loop.yaml), prompts/dataset-audit.md dry-render, and asserts checked-in plugin.json, mcp.json, and server.json match uai/manifest output byte-for-byte.",
+      "summary": "Validates skills/data-gouv-fr/ (including assets/bf-loop.yaml), prompts/dataset-audit.md dry-render, built-in CLI manifest check, and uaitest.VerifyManifests.",
       "tags": [
         "prompts",
         "security",
@@ -51,7 +51,7 @@
           "steps": [
             {
               "status": "passed",
-              "title": "Execute domain commands, --fields projection, dry-run download, skill check, and prompt render"
+              "title": "Execute domain commands, --fields projection, k=v --filters, dry-run download, and semantic exit 5"
             },
             {
               "status": "passed",
@@ -69,11 +69,11 @@
         "path": "claim_pilot_test.go"
       },
       "status": "implemented",
-      "summary": "Verifies root domain verbs, compact projected JSON, schema introspection, dry-run download preview, skill check, prompt render, and compiled cmd/data-gouv-fr binary execution.",
+      "summary": "Verifies root domain verbs, compact projected JSON, repeatable k=v filters, schema introspection, dry-run download preview, built-in manifest check, skill/prompt checks, and compiled binary execution.",
       "tags": [
         "cli"
       ],
-      "title": "Compiled binary and runner expose JSON CLI, --fields, schema, dry-run downloads, completions, and semantic exit codes"
+      "title": "Compiled binary and runner expose JSON CLI, --fields, k=v filters, schema, manifest check, dry-run downloads, and semantic exits"
     },
     {
       "cases": [
@@ -90,7 +90,7 @@
           "steps": [
             {
               "status": "passed",
-              "title": "Verify api-agent discovery stack and typed endpoints"
+              "title": "Verify api-agent discovery stack and typed endpoints via uaitest"
             },
             {
               "status": "passed",
@@ -108,7 +108,7 @@
         "path": "claim_pilot_test.go"
       },
       "status": "implemented",
-      "summary": "Verifies /openapi.json, /schemas/*, /llms.txt, RFC 9727 api-catalog, Agent Skills archive, /v1/datasets, /v1/tabular, and api-native per-origin credential isolation and traversal blocks.",
+      "summary": "Uses uaitest.VerifyAgentHTTP and uaitest.VerifyNativeProxy to verify discovery, headers, typed endpoints, per-origin credential isolation, and traversal blocks.",
       "tags": [
         "http",
         "proxy",
@@ -145,7 +145,7 @@
         "path": "claim_pilot_test.go"
       },
       "status": "implemented",
-      "summary": "Verifies real sdkmcp.Client calls to data_gouv_fr_datasets_search, skill://data-gouv-fr/SKILL.md resource reads, and dataset-audit prompt rendering under short WriteTimeout.",
+      "summary": "Uses uaitest.VerifyMCPMatrix to verify live sdkmcp.Client tool calls, skill:// resources, and dataset-audit prompts under short WriteTimeout.",
       "tags": [
         "mcp"
       ],
@@ -170,7 +170,7 @@
             },
             {
               "status": "passed",
-              "title": "Download resource into confined os.Root with 0600 mode and assert zero CLI/MCP deps in root SDK"
+              "title": "Download resource into confined os.Root with 0600 mode and verify pure SDK dependency isolation"
             }
           ]
         }
@@ -184,7 +184,7 @@
         "path": "claim_pilot_test.go"
       },
       "status": "implemented",
-      "summary": "Verifies SearchDatasets, GetDataset, QueryTabular (zero X-API-KEY leakage), DownloadResource (0600 + SHA-256 receipt), and asserts go list -deps . contains neither urfave/cli/v3 nor modelcontextprotocol/go-sdk.",
+      "summary": "Verifies SearchDatasets, GetDataset, QueryTabular (zero X-API-KEY leakage), DownloadResource (0600 + SHA-256 receipt), and uaitest.VerifyPureSDKIsolation.",
       "tags": [
         "sdk",
         "security"
@@ -199,7 +199,7 @@
     "todo": 0,
     "total": 5
   },
-  "description": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai.",
+  "description": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.",
   "schema_version": 1,
   "slug": "pilot",
   "title": "data.gouv.fr UAI Six-Surface Pilot"

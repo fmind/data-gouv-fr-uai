@@ -22,7 +22,7 @@
       "json": "json/pilot.json",
       "markdown": "pilot.md",
       "slug": "pilot",
-      "summary": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai.",
+      "summary": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.",
       "title": "data.gouv.fr UAI Six-Surface Pilot"
     }
   ],

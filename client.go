@@ -19,15 +19,9 @@ const (
 	CatalogBaseURL       = "https://www.data.gouv.fr/api/1"
 	TabularBaseURL       = "https://tabular-api.data.gouv.fr/api"
 	SecretAPIKeyName     = "DATA_GOUV_API_KEY" //nolint:gosec // Secret lookup key name, not a credential.
-	DefaultDownloadLimit = 10 << 20
+	DefaultDownloadLimit = 50 << 20
 	maxResourcesPerEntry = 10
 )
-
-var defaultDownloadHosts = []string{
-	"www.data.gouv.fr",
-	"static.data.gouv.fr",
-	"object.files.data.gouv.fr",
-}
 
 // Options configures a pure Go data.gouv.fr SDK Client.
 type Options struct {
@@ -129,11 +123,6 @@ func NewClient(opts Options) (*Client, error) {
 	if maxDL <= 0 {
 		maxDL = DefaultDownloadLimit
 	}
-	dlHosts := opts.DownloadAllowedHosts
-	if len(dlHosts) == 0 {
-		dlHosts = append([]string{catHost}, defaultDownloadHosts...)
-	}
-
 	catHTTP, err := httpclient.New(httpclient.Config{
 		AllowedHosts:            []string{catHost},
 		AllowLoopbackForTesting: opts.AllowLoopbackForTesting,
@@ -155,7 +144,8 @@ func NewClient(opts Options) (*Client, error) {
 		return nil, err
 	}
 	dlHTTP, err := httpclient.New(httpclient.Config{
-		AllowedHosts:            dlHosts,
+		AllowedHosts:            opts.DownloadAllowedHosts,
+		AllowPublicHTTPS:        len(opts.DownloadAllowedHosts) == 0,
 		AllowLoopbackForTesting: opts.AllowLoopbackForTesting,
 		AllowHTTPForTesting:     opts.AllowHTTPForTesting,
 		MaxResponseBytes:        maxDL,
@@ -350,10 +340,14 @@ func (c *Client) DownloadResource(ctx context.Context, baseDir string, in Downlo
 }
 
 func (c *Client) catalogHeaders(ctx context.Context) (map[string]string, error) {
-	if c.secrets == nil {
+	lookup := uai.SecretsFromContext(ctx)
+	if lookup == nil && c.secrets != nil {
+		lookup = c.secrets
+	}
+	if lookup == nil {
 		return map[string]string{}, nil
 	}
-	key, ok, err := c.secrets.Get(ctx, SecretAPIKeyName)
+	key, ok, err := lookup.Get(ctx, SecretAPIKeyName)
 	if err != nil {
 		return nil, err
 	}
