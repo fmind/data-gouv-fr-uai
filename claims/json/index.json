@@ -1,0 +1,113 @@
+{
+  "counts": {
+    "broken": 0,
+    "implemented": 5,
+    "skipped": 0,
+    "todo": 0,
+    "total": 5
+  },
+  "formats": [
+    "json",
+    "markdown"
+  ],
+  "modules": [
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 5,
+        "skipped": 0,
+        "todo": 0,
+        "total": 5
+      },
+      "json": "json/pilot.json",
+      "markdown": "pilot.md",
+      "slug": "pilot",
+      "summary": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai.",
+      "title": "data.gouv.fr UAI Six-Surface Pilot"
+    }
+  ],
+  "open_items": [],
+  "schema_version": 1,
+  "tags": [
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "cli"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "http"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "mcp"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "prompts"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "proxy"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "sdk"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 3,
+        "skipped": 0,
+        "todo": 0,
+        "total": 3
+      },
+      "tag": "security"
+    },
+    {
+      "counts": {
+        "broken": 0,
+        "implemented": 1,
+        "skipped": 0,
+        "todo": 0,
+        "total": 1
+      },
+      "tag": "skills"
+    }
+  ]
+}

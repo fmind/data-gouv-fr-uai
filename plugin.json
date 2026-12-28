@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "data-gouv-fr",
+  "version": "0.1.0",
+  "description": "Universal Agentic Interface for France's data.gouv.fr open-data platform",
+  "author": {
+    "name": "Médéric Hurier (Fmind)",
+    "email": "github@fmind.dev"
+  },
+  "homepage": "https://github.com/fmind/data-gouv-fr-uai",
+  "repository": "https://github.com/fmind/data-gouv-fr-uai",
+  "license": "MIT",
+  "keywords": [
+    "data-gouv-fr",
+    "opendata",
+    "france",
+    "uai",
+    "mcp",
+    "cli"
+  ]
+}

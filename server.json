@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.fmind/data-gouv-fr-uai",
+  "title": "data.gouv.fr UAI",
+  "description": "Universal Agentic Interface for France's data.gouv.fr open-data platform",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/fmind/data-gouv-fr-uai"
+}

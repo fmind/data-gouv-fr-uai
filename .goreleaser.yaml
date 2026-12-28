@@ -1,0 +1,142 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+project_name: data-gouv-fr
+before:
+  hooks:
+    - sh -c 'set -e; rm -rf tmp/completions; mkdir -p tmp/completions; for sh in bash zsh fish; do go run ./cmd/data-gouv-fr completion "$sh" > "tmp/completions/data-gouv-fr.$sh"; done'
+builds:
+  - main: ./cmd/data-gouv-fr
+    binary: data-gouv-fr
+    env:
+      - CGO_ENABLED=0
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    flags:
+      - -trimpath
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+archives:
+  - formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    builds_info:
+      owner: root
+      group: root
+      mode: 0o755
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: LICENSE*
+        info:
+          owner: root
+          group: root
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: README*
+        info:
+          owner: root
+          group: root
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: tmp/completions/*
+        dst: completions
+        strip_parent: true
+        info:
+          owner: root
+          group: root
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+checksum:
+  name_template: checksums.txt
+nfpms:
+  - package_name: data-gouv-fr
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats:
+      - apk
+      - archlinux
+      - deb
+      - rpm
+    maintainer: "Médéric Hurier (Fmind) <github@fmind.dev>"
+    homepage: "https://github.com/fmind/data-gouv-fr-uai"
+    description: "Universal Agentic Interface for France's data.gouv.fr open-data platform"
+    license: MIT
+    mtime: "{{ .CommitDate }}"
+    contents:
+      - src: tmp/completions/data-gouv-fr.bash
+        dst: /usr/share/bash-completion/completions/data-gouv-fr
+        file_info:
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: tmp/completions/data-gouv-fr.zsh
+        dst: /usr/share/zsh/vendor-completions/_data-gouv-fr
+        packager: deb
+        file_info:
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: tmp/completions/data-gouv-fr.zsh
+        dst: /usr/share/zsh/site-functions/_data-gouv-fr
+        packager: rpm
+        file_info:
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: tmp/completions/data-gouv-fr.zsh
+        dst: /usr/share/zsh/site-functions/_data-gouv-fr
+        packager: apk
+        file_info:
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: tmp/completions/data-gouv-fr.zsh
+        dst: /usr/share/zsh/site-functions/_data-gouv-fr
+        packager: archlinux
+        file_info:
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+      - src: tmp/completions/data-gouv-fr.fish
+        dst: /usr/share/fish/vendor_completions.d/data-gouv-fr.fish
+        file_info:
+          mode: 0o644
+          mtime: "{{ .CommitDate }}"
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^style:"
+      - "^test:"
+release:
+  prerelease: auto
+  replace_existing_draft: true
+homebrew_casks:
+  - name: data-gouv-fr
+    binaries:
+      - data-gouv-fr
+    completions:
+      bash: completions/data-gouv-fr.bash
+      zsh: completions/data-gouv-fr.zsh
+      fish: completions/data-gouv-fr.fish
+    repository:
+      owner: fmind
+      name: homebrew-tap
+    directory: Casks
+    homepage: "https://github.com/fmind/data-gouv-fr-uai"
+    description: "Universal Agentic Interface for France's data.gouv.fr open-data platform"
+    license: MIT
+    skip_upload: true
+scoops:
+  - name: data-gouv-fr
+    repository:
+      owner: fmind
+      name: scoop-bucket
+    directory: bucket
+    homepage: "https://github.com/fmind/data-gouv-fr-uai"
+    description: "Universal Agentic Interface for France's data.gouv.fr open-data platform"
+    license: MIT
+    skip_upload: true

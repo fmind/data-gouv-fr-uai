@@ -1,0 +1,206 @@
+{
+  "claims": [
+    {
+      "cases": [
+        {
+          "params": {},
+          "reason": null,
+          "records": [
+            {
+              "key": "manifests_zero_drift",
+              "value": [
+                "plugin.json",
+                "mcp.json",
+                "server.json"
+              ]
+            }
+          ],
+          "status": "implemented",
+          "steps": []
+        }
+      ],
+      "declared_status": "implemented",
+      "id": "PILOT-BUNDLES-AND-MANIFESTS",
+      "id_explicit": true,
+      "qualname": "TestPilotSkillsPromptsAndManifestZeroDrift",
+      "section": null,
+      "source": {
+        "path": "claim_pilot_test.go"
+      },
+      "status": "implemented",
+      "summary": "Validates skills/data-gouv-fr/ (including assets/bf-loop.yaml), prompts/dataset-audit.md dry-render, and asserts checked-in plugin.json, mcp.json, and server.json match uai/manifest output byte-for-byte.",
+      "tags": [
+        "prompts",
+        "security",
+        "skills"
+      ],
+      "title": "Embedded skill, prompt catalog, bf.yaml loop asset, and generated plugin.json/mcp.json/server.json have zero drift"
+    },
+    {
+      "cases": [
+        {
+          "params": {},
+          "reason": null,
+          "records": [
+            {
+              "key": "compiled_binary_verified",
+              "value": true
+            }
+          ],
+          "status": "implemented",
+          "steps": [
+            {
+              "status": "passed",
+              "title": "Execute domain commands, --fields projection, dry-run download, skill check, and prompt render"
+            },
+            {
+              "status": "passed",
+              "title": "Compile cmd/data-gouv-fr binary and verify schema, skill check, prompt render, and bash completion"
+            }
+          ]
+        }
+      ],
+      "declared_status": "implemented",
+      "id": "PILOT-CLI-SURFACE",
+      "id_explicit": true,
+      "qualname": "TestPilotCLISurfaceAndBinary",
+      "section": null,
+      "source": {
+        "path": "claim_pilot_test.go"
+      },
+      "status": "implemented",
+      "summary": "Verifies root domain verbs, compact projected JSON, schema introspection, dry-run download preview, skill check, prompt render, and compiled cmd/data-gouv-fr binary execution.",
+      "tags": [
+        "cli"
+      ],
+      "title": "Compiled binary and runner expose JSON CLI, --fields, schema, dry-run downloads, completions, and semantic exit codes"
+    },
+    {
+      "cases": [
+        {
+          "params": {},
+          "reason": null,
+          "records": [
+            {
+              "key": "dual_http_verified",
+              "value": true
+            }
+          ],
+          "status": "implemented",
+          "steps": [
+            {
+              "status": "passed",
+              "title": "Verify api-agent discovery stack and typed endpoints"
+            },
+            {
+              "status": "passed",
+              "title": "Verify api-native isolates /catalog X-API-KEY from /tabular and rejects traversal and mutations"
+            }
+          ]
+        }
+      ],
+      "declared_status": "implemented",
+      "id": "PILOT-DUAL-HTTP",
+      "id_explicit": true,
+      "qualname": "TestPilotDualHTTPAndNativeProxy",
+      "section": null,
+      "source": {
+        "path": "claim_pilot_test.go"
+      },
+      "status": "implemented",
+      "summary": "Verifies /openapi.json, /schemas/*, /llms.txt, RFC 9727 api-catalog, Agent Skills archive, /v1/datasets, /v1/tabular, and api-native per-origin credential isolation and traversal blocks.",
+      "tags": [
+        "http",
+        "proxy",
+        "security"
+      ],
+      "title": "Dual HTTP serves OpenAPI 3.1.0 api-agent discovery and isolates /catalog and /tabular in api-native proxy"
+    },
+    {
+      "cases": [
+        {
+          "params": {},
+          "reason": null,
+          "records": [
+            {
+              "key": "mcp_matrix_verified",
+              "value": [
+                "stateless-json@2026-07-28",
+                "stateless-json@2025-11-25",
+                "streamable-sse@2026-07-28",
+                "streamable-sse@2025-11-25"
+              ]
+            }
+          ],
+          "status": "implemented",
+          "steps": []
+        }
+      ],
+      "declared_status": "implemented",
+      "id": "PILOT-MCP-SURFACE",
+      "id_explicit": true,
+      "qualname": "TestPilotMCPRealClientConformance",
+      "section": null,
+      "source": {
+        "path": "claim_pilot_test.go"
+      },
+      "status": "implemented",
+      "summary": "Verifies real sdkmcp.Client calls to data_gouv_fr_datasets_search, skill://data-gouv-fr/SKILL.md resource reads, and dataset-audit prompt rendering under short WriteTimeout.",
+      "tags": [
+        "mcp"
+      ],
+      "title": "Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes"
+    },
+    {
+      "cases": [
+        {
+          "params": {},
+          "reason": null,
+          "records": [
+            {
+              "key": "pure_sdk_dep_count",
+              "value": 212
+            }
+          ],
+          "status": "implemented",
+          "steps": [
+            {
+              "status": "passed",
+              "title": "Query Catalog and Tabular verifying X-API-KEY stays strictly on Catalog"
+            },
+            {
+              "status": "passed",
+              "title": "Download resource into confined os.Root with 0600 mode and assert zero CLI/MCP deps in root SDK"
+            }
+          ]
+        }
+      ],
+      "declared_status": "implemented",
+      "id": "PILOT-PURE-SDK",
+      "id_explicit": true,
+      "qualname": "TestPilotPureGoSDKIsolation",
+      "section": null,
+      "source": {
+        "path": "claim_pilot_test.go"
+      },
+      "status": "implemented",
+      "summary": "Verifies SearchDatasets, GetDataset, QueryTabular (zero X-API-KEY leakage), DownloadResource (0600 + SHA-256 receipt), and asserts go list -deps . contains neither urfave/cli/v3 nor modelcontextprotocol/go-sdk.",
+      "tags": [
+        "sdk",
+        "security"
+      ],
+      "title": "Pure Go SDK isolates Catalog credentials from Tabular, confines downloads to 0600 os.Root, and compiles zero transport bloat"
+    }
+  ],
+  "counts": {
+    "broken": 0,
+    "implemented": 5,
+    "skipped": 0,
+    "todo": 0,
+    "total": 5
+  },
+  "description": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai.",
+  "schema_version": 1,
+  "slug": "pilot",
+  "title": "data.gouv.fr UAI Six-Surface Pilot"
+}

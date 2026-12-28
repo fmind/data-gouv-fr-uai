@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "data-gouv-fr": {
+      "type": "stdio",
+      "command": "data-gouv-fr",
+      "args": [
+        "mcp",
+        "stdio"
+      ]
+    }
+  }
+}
