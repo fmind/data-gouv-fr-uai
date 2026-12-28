@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/fmind/go-claims v0.6.0
-	github.com/fmind/uai v0.0.0-20261228134923-9084fbfeb2ae
+	github.com/fmind/uai v0.0.0-20261228185448-07290f147598
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 )
 

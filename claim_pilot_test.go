@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -158,7 +159,7 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 				c.Fatalf("DownloadResource failed: rec=%+v err=%v", rec, err)
 			}
 			info, err := os.Stat(filepath.Join(dlDir, "exports/dvf.csv"))
-			if err != nil || info.Mode().Perm() != 0o600 {
+			if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 				c.Fatalf("expected 0600 file permissions, got %o err=%v", info.Mode().Perm(), err)
 			}
 
