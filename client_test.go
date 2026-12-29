@@ -20,16 +20,24 @@ func TestClientValidationAndEdgeCases(t *testing.T) {
 		t.Fatal("expected error for invalid tabular URL")
 	}
 
-	// Empty query, invalid dataset/resource IDs, traversal IDs, and missing resources fail closed.
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// Empty query, invalid dataset/resource IDs, traversal IDs, missing resources, and >10 resource downloads.
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch r.URL.Path {
 		case "/api/1/datasets/ds-many/":
 			many := make([]string, 12)
 			for i := range many {
-				many[i] = `{"id":"r1","title":"Res","format":"CSV"}`
+				id := "res-extra"
+				if i == 11 {
+					id = "res-12"
+				}
+				many[i] = `{"id":"` + id + `","title":"Res","format":"CSV","url":"` + srv.URL + `/files/res12.csv"}`
 			}
 			_, _ = w.Write([]byte(`{"id":"ds-many","title":"Many","resources":[` + strings.Join(many, ",") + `]}`))
+		case "/files/res12.csv":
+			w.Header().Set("Content-Type", "text/csv")
+			_, _ = w.Write([]byte("col\nval12\n"))
 		case "/api/1/datasets/", "/api/resources/valid-res/data/":
 			_, _ = w.Write([]byte(`{"data":null}`))
 		default:
@@ -70,6 +78,15 @@ func TestClientValidationAndEdgeCases(t *testing.T) {
 	ds, err := c.GetDataset(t.Context(), datagouv.GetDatasetInput{ID: "ds-many"})
 	if err != nil || ds.ResourceCount != 12 || !ds.ResourcesTruncated || len(ds.Resources) != 10 {
 		t.Fatalf("expected 10-resource truncation metadata, got %+v err=%v", ds, err)
+	}
+	// Resource #12 (beyond index 10) MUST still be downloadable via untruncated lookup + streaming Download!
+	rec, err := c.DownloadResource(t.Context(), t.TempDir(), datagouv.DownloadResourceInput{
+		DatasetID:  "ds-many",
+		ResourceID: "res-12",
+		Output:     "res12.csv",
+	})
+	if err != nil || rec.Bytes == 0 || !strings.HasPrefix(rec.SHA256, "sha256:") {
+		t.Fatalf("expected resource #12 download to succeed beyond 10-item truncation cap, got rec=%+v err=%v", rec, err)
 	}
 	if _, err := c.DownloadResource(t.Context(), t.TempDir(), datagouv.DownloadResourceInput{
 		DatasetID:  "ds-many",

@@ -1,17 +1,13 @@
 package datagouv
 
 import (
-	"bytes"
 	"context"
-	"fmt"
-	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
 
 	"github.com/fmind/uai"
 	"github.com/fmind/uai/httpclient"
-	"github.com/fmind/uai/secrets"
 )
 
 // Official data.gouv.fr upstream API bases and secret name.
@@ -31,7 +27,7 @@ type Options struct {
 	AllowLoopbackForTesting bool
 	AllowHTTPForTesting     bool
 	MaxDownloadBytes        int64
-	Secrets                 *secrets.Resolver
+	Secrets                 uai.SecretLookup
 }
 
 // Resource summarizes one dataset resource file on data.gouv.fr.
@@ -96,7 +92,7 @@ type Client struct {
 	catalogHTTP *httpclient.Client
 	tabularHTTP *httpclient.Client
 	downloadHT  *httpclient.Client
-	secrets     *secrets.Resolver
+	secrets     uai.SecretLookup
 	maxDownload int64
 }
 
@@ -249,20 +245,9 @@ func (c *Client) SearchDatasets(ctx context.Context, in SearchDatasetsInput) (ua
 
 // GetDataset retrieves metadata and normalized resources for a dataset ID or slug.
 func (c *Client) GetDataset(ctx context.Context, in GetDatasetInput) (Dataset, error) {
-	id, err := validateID(in.ID, "dataset id")
+	wire, err := c.getDatasetRaw(ctx, in.ID)
 	if err != nil {
 		return Dataset{}, err
-	}
-	hdrs, err := c.catalogHeaders(ctx)
-	if err != nil {
-		return Dataset{}, err
-	}
-	var wire datasetWire
-	if _, err := c.catalogHTTP.GetJSON(ctx, c.catalogBase+"/datasets/"+id+"/", hdrs, &wire); err != nil {
-		return Dataset{}, err
-	}
-	if wire.ID == "" {
-		return Dataset{}, uai.UpstreamError("unexpected data.gouv.fr dataset payload", nil)
 	}
 	return normalizeDataset(wire), nil
 }
@@ -307,36 +292,44 @@ func (c *Client) QueryTabular(ctx context.Context, in QueryTabularInput) (Tabula
 	}, nil
 }
 
-// DownloadResource fetches one dataset resource URL and writes it safely inside
-// baseDir via uai.WriteFileConfined (os.Root, 0600, atomic overwrite).
+// DownloadResource streams one dataset resource URL directly into baseDir via
+// httpclient.Download -> uai.WriteFileConfined (os.Root, 0600, atomic overwrite),
+// searching the full untruncated dataset resource list.
 func (c *Client) DownloadResource(ctx context.Context, baseDir string, in DownloadResourceInput) (uai.DownloadReceipt, error) {
-	ds, err := c.GetDataset(ctx, GetDatasetInput{ID: in.DatasetID})
+	wire, err := c.getDatasetRaw(ctx, in.DatasetID)
 	if err != nil {
 		return uai.DownloadReceipt{}, err
 	}
 	targetURL := ""
-	for _, res := range ds.Resources {
+	for _, res := range wire.Resources {
 		if res.ID == in.ResourceID {
-			targetURL = res.URL
+			targetURL = strings.TrimSpace(res.URL)
 			break
 		}
 	}
 	if targetURL == "" {
 		return uai.DownloadReceipt{}, uai.NotFoundError("resource not found in dataset")
 	}
+	return c.downloadHT.Download(ctx, targetURL, nil, baseDir, in.Output, c.maxDownload, in.Force)
+}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, targetURL, http.NoBody)
+func (c *Client) getDatasetRaw(ctx context.Context, rawID string) (datasetWire, error) {
+	id, err := validateID(rawID, "dataset id")
 	if err != nil {
-		return uai.DownloadReceipt{}, uai.UsageError("invalid resource download URL")
+		return datasetWire{}, err
 	}
-	resp, err := c.downloadHT.Do(ctx, req)
+	hdrs, err := c.catalogHeaders(ctx)
 	if err != nil {
-		return uai.DownloadReceipt{}, err
+		return datasetWire{}, err
 	}
-	if resp.StatusCode >= 400 {
-		return uai.DownloadReceipt{}, uai.UpstreamError(fmt.Sprintf("resource download returned HTTP %d", resp.StatusCode), nil)
+	var wire datasetWire
+	if _, err := c.catalogHTTP.GetJSON(ctx, c.catalogBase+"/datasets/"+id+"/", hdrs, &wire); err != nil {
+		return datasetWire{}, err
 	}
-	return uai.WriteFileConfined(baseDir, in.Output, resp.Headers.Get("Content-Type"), bytes.NewReader(resp.Body), c.maxDownload, in.Force)
+	if wire.ID == "" {
+		return datasetWire{}, uai.UpstreamError("unexpected data.gouv.fr dataset payload", nil)
+	}
+	return wire, nil
 }
 
 func (c *Client) catalogHeaders(ctx context.Context) (map[string]string, error) {

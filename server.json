@@ -4,5 +4,27 @@
   "title": "data.gouv.fr UAI",
   "description": "Universal Agentic Interface for France's data.gouv.fr open-data platform",
   "version": "0.1.0",
-  "websiteUrl": "https://github.com/fmind/data-gouv-fr-uai"
+  "websiteUrl": "https://github.com/fmind/data-gouv-fr-uai",
+  "repository": {
+    "url": "https://github.com/fmind/data-gouv-fr-uai",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "github.com/fmind/data-gouv-fr-uai",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "DATA_GOUV_API_KEY",
+          "description": "Credential for data-gouv-fr",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
 }

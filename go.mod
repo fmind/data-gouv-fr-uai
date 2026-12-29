@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/fmind/go-claims v0.6.0
-	github.com/fmind/uai v0.0.0-20261228190520-e406c29558fe
+	github.com/fmind/uai v0.0.0-20261229075044-045790ec774d
 )
 
 require (

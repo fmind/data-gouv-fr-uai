@@ -53,6 +53,11 @@ func New(opts Options) (*uai.App, error) {
 	a.AuthorName = "Médéric Hurier (Fmind)"
 	a.AuthorEmail = "github@fmind.dev"
 	a.Keywords = []string{"data-gouv-fr", "opendata", "france", "uai", "mcp", "cli"}
+	a.Groups = map[string]string{
+		"datasets":  "Search and inspect data.gouv.fr datasets",
+		"tabular":   "Query structured tabular resource rows",
+		"resources": "Download dataset resource files safely",
+	}
 	a.SkillFS = datagouv.SkillFS
 	a.PromptsFS = datagouv.PromptsFS
 	a.Origins = []uai.Origin{
@@ -80,14 +85,11 @@ func New(opts Options) (*uai.App, error) {
 }
 
 func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error {
-	if err := uai.Handle(a, uai.OpSpec[datagouv.SearchDatasetsInput, uai.Page[datagouv.Dataset]]{
+	if err := uai.HandleRead(a, uai.OpSpec[datagouv.SearchDatasetsInput, uai.Page[datagouv.Dataset]]{
 		ID:             "datasets.search",
 		Summary:        "Search open datasets on data.gouv.fr",
 		Description:    "Query the official data.gouv.fr Catalog API v1 with bounded pagination and optional field projection.",
-		CLIPath:        []string{"datasets", "search"},
-		HTTPMethod:     http.MethodGet,
 		HTTPPath:       "/v1/datasets",
-		Annotations:    uai.ReadOnlyAnnotations(),
 		Auth:           uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
 		SupportsFields: true,
 		KeepRequired:   []string{"id"},
@@ -103,13 +105,10 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		return err
 	}
 
-	if err := uai.Handle(a, uai.OpSpec[datagouv.GetDatasetInput, datagouv.Dataset]{
+	if err := uai.HandleRead(a, uai.OpSpec[datagouv.GetDatasetInput, datagouv.Dataset]{
 		ID:             "datasets.get",
 		Summary:        "Get dataset metadata and resources by ID or slug",
-		CLIPath:        []string{"datasets", "get"},
-		HTTPMethod:     http.MethodGet,
 		HTTPPath:       "/v1/datasets/{id}",
-		Annotations:    uai.ReadOnlyAnnotations(),
 		Auth:           uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
 		SupportsFields: true,
 		KeepRequired:   []string{"id"},
@@ -120,14 +119,11 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		return err
 	}
 
-	if err := uai.Handle(a, uai.OpSpec[datagouv.QueryTabularInput, datagouv.TabularResult]{
+	if err := uai.HandleRead(a, uai.OpSpec[datagouv.QueryTabularInput, datagouv.TabularResult]{
 		ID:          "tabular.query",
 		Summary:     "Query rows from a data.gouv.fr Tabular API resource",
 		Description: "Fetch paginated structured rows from tabular-api.data.gouv.fr without forwarding Catalog API credentials.",
-		CLIPath:     []string{"tabular", "query"},
-		HTTPMethod:  http.MethodGet,
 		HTTPPath:    "/v1/tabular/{resource_id}",
-		Annotations: uai.ReadOnlyAnnotations(),
 		Examples: []uai.Example{{
 			Name:  "filter-departement",
 			Input: map[string]any{"resource_id": "851d342f-9c96-41c1-924a-11a7a7aae8a6", "filters": map[string]string{"code_geo": "01"}, "page_size": 5},
@@ -139,14 +135,12 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		return err
 	}
 
-	return uai.Handle(a, uai.OpSpec[datagouv.DownloadResourceInput, uai.DownloadReceipt]{
-		ID:          "resources.download",
-		Summary:     "Download a dataset resource file safely via os.Root and emit a JSON receipt",
-		CLIPath:     []string{"resources", "download"},
-		HTTPMethod:  http.MethodPost,
-		HTTPPath:    "/v1/resources/download",
-		Annotations: uai.MutatingAnnotations(false, true),
-		Auth:        uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
+	return uai.HandleWrite(a, false, true, uai.OpSpec[datagouv.DownloadResourceInput, uai.DownloadReceipt]{
+		ID:         "resources.download",
+		Summary:    "Download a dataset resource file safely via os.Root and emit a JSON receipt",
+		HTTPMethod: http.MethodPost,
+		HTTPPath:   "/v1/resources/download",
+		Auth:       uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
 		DryRun: func(_ context.Context, in datagouv.DownloadResourceInput) (uai.DryRunResult, error) {
 			return uai.DryRunResult{
 				DryRun: true,

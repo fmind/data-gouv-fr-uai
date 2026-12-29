@@ -17,7 +17,7 @@ import (
 	"github.com/fmind/uai/runner"
 	"github.com/fmind/uai/secrets"
 	"github.com/fmind/uai/skill"
-	"github.com/fmind/uai/transport/cli"
+	"github.com/fmind/uai/surfaces"
 	"github.com/fmind/uai/uaitest"
 
 	datagouv "github.com/fmind/data-gouv-fr-uai"
@@ -175,38 +175,44 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 		a := env.app(t, dlDir)
 		cfgDir := t.TempDir()
 
-		c.Step("Execute domain commands, --fields projection, k=v --filters, dry-run download, and semantic exit 5", func() {
+		c.Step("Execute domain commands, uaitest.VerifyCLI, --fields projection, k=v --filters, dry-run download, and semantic exit 5", func() {
+			uaitest.VerifyCLI(t, a, uaitest.CLIOptions{
+				SampleArgs:       []string{"datasets", "search", "--q", "dvf", "--fields", "title"},
+				ExpectOutputText: "Demandes de valeurs foncieres",
+				SchemaOpID:       "datasets.search",
+			})
+
 			var out, errBuf bytes.Buffer
-			code := runner.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "search", "--q", "dvf", "--fields", "title"}, runner.IO{
+			code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "search", "--q", "dvf", "--fields", "title"}, runner.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
-			}, cli.NewSurface())
+			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"title":"Demandes de valeurs foncieres"`) || strings.Contains(out.String(), `"organization"`) {
 				c.Fatalf("CLI datasets search failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 			}
 
 			out.Reset()
 			errBuf.Reset()
-			code = runner.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=57757"}, runner.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=57757"}, runner.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
-			}, cli.NewSurface())
+			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"commune":"Yutz"`) {
 				c.Fatalf("CLI tabular query with k=v filter failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 			}
 
 			out.Reset()
 			errBuf.Reset()
-			code = runner.Execute(t.Context(), a, []string{"data-gouv-fr", "resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"}, runner.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"}, runner.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
-			}, cli.NewSurface())
+			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"dry_run":true`) {
 				c.Fatalf("CLI dry-run download failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 			}
 
 			out.Reset()
 			errBuf.Reset()
-			code = runner.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "get", "--id", "missing-ds"}, runner.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "get", "--id", "missing-ds"}, runner.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
-			}, cli.NewSurface())
+			})
 			if code != uai.ExitNotFound {
 				c.Fatalf("expected exit 5 for missing dataset, got %d err=%s", code, errBuf.String())
 			}
@@ -278,7 +284,7 @@ func TestPilotDualHTTPAndNativeProxy(t *testing.T) {
 					"/.well-known/agent-skills/data-gouv-fr/skill.tar.gz",
 					"/v1/prompts/dataset-audit",
 					"/v1/datasets?q=dvf&fields=title",
-					"/v1/tabular/11111111-1111-1111-1111-111111111111",
+					"/v1/tabular/11111111-1111-1111-1111-111111111111?filters%5Bcode_commune%5D=57757",
 				},
 			})
 		})
@@ -332,9 +338,9 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 		uaitest.VerifyManifests(t, a, ".", uaitest.ManifestOptions{ServerName: "io.github.fmind/data-gouv-fr-uai"})
 
 		var out, errBuf bytes.Buffer
-		if code := runner.Execute(t.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, runner.IO{
+		if code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, runner.IO{
 			Stdout: &out, Stderr: &errBuf, ConfigDir: t.TempDir(),
-		}, cli.NewSurface()); code != uai.ExitOK {
+		}); code != uai.ExitOK {
 			c.Fatalf("built-in manifest check failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 		}
 		c.Record("manifests_zero_drift", []string{"plugin.json", "mcp.json", "server.json"})

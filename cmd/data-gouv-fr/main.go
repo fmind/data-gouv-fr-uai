@@ -1,6 +1,6 @@
 // Command data-gouv-fr exposes France's data.gouv.fr open-data platform across
 // CLI, MCP (stdio + Streamable HTTP), Dual HTTP (api-agent + api-native),
-// Agent Skills, and Prompts from one static UAI binary.
+// UTCP, Agent Skills, and Prompts from one static UAI binary.
 package main
 
 import (
@@ -9,7 +9,7 @@ import (
 	"syscall"
 
 	"github.com/fmind/uai/runner"
-	"github.com/fmind/uai/transport/cli"
+	"github.com/fmind/uai/surfaces"
 
 	"github.com/fmind/data-gouv-fr-uai/internal/app"
 )
@@ -32,14 +32,5 @@ func run(args []string, ioCfg runner.IO, opts app.Options) int {
 		}
 		return 1
 	}
-	return runner.Execute(
-		ctx,
-		a,
-		args,
-		ioCfg,
-		cli.NewSurface(),
-		cli.NewMCPSurface(cli.MCPSurfaceOptions{}),
-		cli.NewHTTPAPISurface(nil),
-		cli.NewProxySurface(nil),
-	)
+	return surfaces.Execute(ctx, a, args, ioCfg)
 }

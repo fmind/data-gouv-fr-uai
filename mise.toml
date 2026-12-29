@@ -80,7 +80,7 @@ run = "go tool covcheck"
 
 [tasks.manifests]
 description = "Regenerate plugin.json, mcp.json, and server.json deterministically"
-run = "go run ./cmd/data-gouv-fr manifest generate --dir ."
+run = "go run -ldflags '-X main.version=0.1.0' ./cmd/data-gouv-fr manifest generate --dir ."
 
 [tasks.format]
 description = "Format Go sources, docs, and config files"

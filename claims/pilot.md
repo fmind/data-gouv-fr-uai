@@ -34,7 +34,7 @@ Verifies root domain verbs, compact projected JSON, repeatable k=v filters, sche
 
 Steps:
 
-- [x] Execute domain commands, --fields projection, k=v --filters, dry-run download, and semantic exit 5
+- [x] Execute domain commands, uaitest.VerifyCLI, --fields projection, k=v --filters, dry-run download, and semantic exit 5
 - [x] Compile cmd/data-gouv-fr binary and verify schema, skill check, prompt render, and bash completion
 
 Records:
@@ -79,6 +79,6 @@ Steps:
 
 Records:
 
-- `pure_sdk_dep_count`: `212`
+- `pure_sdk_dep_count`: `210`
 
 Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `sdk` `security`
