@@ -1,4 +1,4 @@
-module github.com/fmind/uai/tools/govulncheck
+module github.com/fmind/data-gouv-fr-uai/tools/govulncheck
 
 go 1.27
 

@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# Docs: https://goreleaser.com/customization/
 version: 2
 project_name: data-gouv-fr
 before:
@@ -114,29 +115,3 @@ changelog:
 release:
   prerelease: auto
   replace_existing_draft: true
-homebrew_casks:
-  - name: data-gouv-fr
-    binaries:
-      - data-gouv-fr
-    completions:
-      bash: completions/data-gouv-fr.bash
-      zsh: completions/data-gouv-fr.zsh
-      fish: completions/data-gouv-fr.fish
-    repository:
-      owner: fmind
-      name: homebrew-tap
-    directory: Casks
-    homepage: "https://github.com/fmind/data-gouv-fr-uai"
-    description: "Universal Agentic Interface for France's data.gouv.fr open-data platform"
-    license: MIT
-    skip_upload: true
-scoops:
-  - name: data-gouv-fr
-    repository:
-      owner: fmind
-      name: scoop-bucket
-    directory: bucket
-    homepage: "https://github.com/fmind/data-gouv-fr-uai"
-    description: "Universal Agentic Interface for France's data.gouv.fr open-data platform"
-    license: MIT
-    skip_upload: true

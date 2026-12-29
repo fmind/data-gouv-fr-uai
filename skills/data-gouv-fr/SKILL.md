@@ -16,8 +16,8 @@ Use `data-gouv-fr` to search datasets on France's official open-data portal (`ww
 
 ## Credentials & Security
 
-- Catalog endpoints work anonymously; set `DATA_GOUV_API_KEY` (env or `0600` XDG secret file) only when higher Catalog quotas are needed.
-- Never pass secrets on CLI flags; `DATA_GOUV_API_KEY` is strictly pinned to `www.data.gouv.fr` and never sent to `tabular-api.data.gouv.fr`.
+- Catalog endpoints work anonymously. Set `DATA_GOUV_API_KEY` (env or `0600` XDG secret file) only when higher Catalog quotas are needed.
+- Never pass secrets on CLI flags. `DATA_GOUV_API_KEY` is strictly pinned to `www.data.gouv.fr` and never sent to `tabular-api.data.gouv.fr`.
 - Inspect schemas live via `data-gouv-fr schema` or `data-gouv-fr schema datasets.search`.
 
 ## References
