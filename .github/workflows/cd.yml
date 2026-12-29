@@ -45,6 +45,31 @@ jobs:
           minimum_release_age: 2d
           install_args: --locked -- go goreleaser
           cache: false
+      - name: Verify manifest version parity
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          want="${TAG#v}"
+          python3 - "$want" <<'PY'
+          import json, sys
+          want = sys.argv[1]
+          for path in ("plugin.json", "server.json"):
+              with open(path, encoding="utf-8") as fh:
+                  data = json.load(fh)
+              got = data.get("version")
+              if got != want:
+                  raise SystemExit(f"{path}: version {got!r} != tag {want!r}")
+              if path == "server.json":
+                  for pkg in data.get("packages", []):
+                      pgot = pkg.get("version")
+                      if pgot != want:
+                          raise SystemExit(f"{path}: package version {pgot!r} != tag {want!r}")
+          with open("mcp.json", encoding="utf-8") as fh:
+              mcp = json.load(fh)
+          if "data-gouv-fr" not in mcp.get("mcpServers", {}):
+              raise SystemExit("mcp.json missing mcpServers.data-gouv-fr")
+          PY
       - name: Upload draft release artifacts
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -81,6 +106,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: gh release edit "$TAG" --draft=false --verify-tag
       - name: Warm Go module proxy
+        if: ${{ !github.event.repository.private }}
         env:
           GOPROXY: https://proxy.golang.org
           TAG: ${{ github.ref_name }}

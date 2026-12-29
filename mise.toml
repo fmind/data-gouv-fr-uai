@@ -19,7 +19,7 @@ locked = true
 dir = "{{config_root}}"
 
 [env]
-GOPRIVATE = "github.com/fmind/*"
+GOPRIVATE = "github.com/fmind/data-gouv-fr-uai"
 GOTOOLCHAIN = "local"
 
 [tools]

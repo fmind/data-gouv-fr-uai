@@ -156,7 +156,10 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 				c.Fatalf("expected 0600 file permissions, got %o err=%v", info.Mode().Perm(), err)
 			}
 			depCount := uaitest.VerifyPureSDKIsolation(t, ".")
-			c.Record("pure_sdk_dep_count", depCount)
+			if depCount <= 0 {
+				c.Fatalf("expected non-empty pure SDK dependency list, got %d", depCount)
+			}
+			c.Record("pure_sdk_isolated", true)
 		})
 	})
 }

@@ -1,5 +1,17 @@
 # Declarative Brain Framework (bf.yaml) loop using data-gouv-fr UAI
 loops:
-  - name: opendata-dvf-watch
-    schedule: "0 7 * * 1"
-    command: "data-gouv-fr datasets search --q dvf --fields id,title,organization,last_modified --page-size 10 --no-input"
+  opendata-dvf-watch:
+    when:
+      - cron: "0 7 * * 1"
+    run: [
+      "data-gouv-fr",
+      "datasets",
+      "search",
+      "--q",
+      "dvf",
+      "--fields",
+      "id,title,organization,last_modified",
+      "--page-size",
+      "10",
+      "--no-input",
+    ]

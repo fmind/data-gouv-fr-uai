@@ -158,8 +158,8 @@
           "reason": null,
           "records": [
             {
-              "key": "pure_sdk_dep_count",
-              "value": 210
+              "key": "pure_sdk_isolated",
+              "value": true
             }
           ],
           "status": "implemented",
@@ -200,7 +200,7 @@
     "total": 5
   },
   "description": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.",
-  "schema_version": 1,
+  "schema_version": 2,
   "slug": "pilot",
   "title": "data.gouv.fr UAI Six-Surface Pilot"
 }
