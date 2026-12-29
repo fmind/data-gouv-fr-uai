@@ -13,8 +13,8 @@ import (
 
 	"github.com/fmind/go-claims"
 	"github.com/fmind/uai"
+	"github.com/fmind/uai/cli"
 	"github.com/fmind/uai/prompt"
-	"github.com/fmind/uai/runner"
 	"github.com/fmind/uai/secrets"
 	"github.com/fmind/uai/skill"
 	"github.com/fmind/uai/surfaces"
@@ -89,11 +89,11 @@ func (f *fakeDataGouv) app(t *testing.T, dlDir string) *uai.App {
 		Version:     "0.1.0-pilot",
 		DownloadDir: dlDir,
 		ClientOpts: datagouv.Options{
-			CatalogBaseURL:          f.catalog.URL + "/api/1",
-			TabularBaseURL:          f.tabular.URL + "/api",
-			AllowLoopbackForTesting: true,
-			AllowHTTPForTesting:     true,
-			Secrets:                 f.secResolver,
+			CatalogBaseURL:    f.catalog.URL + "/api/1",
+			TabularBaseURL:    f.tabular.URL + "/api",
+			AllowLoopback:     true,
+			AllowInsecureHTTP: true,
+			Secrets:           f.secResolver,
 		},
 	})
 	if err != nil {
@@ -113,11 +113,11 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 	}, func(c *claims.C) {
 		env := newFakeDataGouv(t)
 		client, err := datagouv.NewClient(datagouv.Options{
-			CatalogBaseURL:          env.catalog.URL + "/api/1",
-			TabularBaseURL:          env.tabular.URL + "/api",
-			AllowLoopbackForTesting: true,
-			AllowHTTPForTesting:     true,
-			Secrets:                 env.secResolver,
+			CatalogBaseURL:    env.catalog.URL + "/api/1",
+			TabularBaseURL:    env.tabular.URL + "/api",
+			AllowLoopback:     true,
+			AllowInsecureHTTP: true,
+			Secrets:           env.secResolver,
 		})
 		if err != nil {
 			c.Fatal(err)
@@ -183,7 +183,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 			})
 
 			var out, errBuf bytes.Buffer
-			code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "search", "--q", "dvf", "--fields", "title"}, runner.IO{
+			code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "search", "--q", "dvf", "--fields", "title"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"title":"Demandes de valeurs foncieres"`) || strings.Contains(out.String(), `"organization"`) {
@@ -192,7 +192,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=57757"}, runner.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=57757"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"commune":"Yutz"`) {
@@ -201,7 +201,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"}, runner.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"dry_run":true`) {
@@ -210,7 +210,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "get", "--id", "missing-ds"}, runner.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "get", "--id", "missing-ds"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitNotFound {
@@ -219,7 +219,11 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 		})
 
 		c.Step("Compile cmd/data-gouv-fr binary and verify schema, skill check, prompt render, and bash completion", func() {
-			binPath := filepath.Join(t.TempDir(), "data-gouv-fr")
+			binName := "data-gouv-fr"
+			if runtime.GOOS == "windows" {
+				binName += ".exe"
+			}
+			binPath := filepath.Join(t.TempDir(), binName)
 			buildCmd := exec.CommandContext(t.Context(), "go", "build", "-o", binPath, "./cmd/data-gouv-fr")
 			if out, err := buildCmd.CombinedOutput(); err != nil {
 				c.Fatalf("go build binary failed: %v\n%s", err, out)
@@ -327,7 +331,7 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 			c.Fatalf("expected bf-loop.yaml asset in skill bundle: %v", err)
 		}
 
-		cat, err := prompt.Load(datagouv.PromptsFS)
+		cat, err := prompt.Load(datagouv.PromptFS)
 		if err != nil {
 			c.Fatalf("prompt.Load failed: %v", err)
 		}
@@ -338,7 +342,7 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 		uaitest.VerifyManifests(t, a, ".", uaitest.ManifestOptions{ServerName: "io.github.fmind/data-gouv-fr-uai"})
 
 		var out, errBuf bytes.Buffer
-		if code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, runner.IO{
+		if code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, cli.IO{
 			Stdout: &out, Stderr: &errBuf, ConfigDir: t.TempDir(),
 		}); code != uai.ExitOK {
 			c.Fatalf("built-in manifest check failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())

@@ -48,10 +48,10 @@ func TestClientValidationAndEdgeCases(t *testing.T) {
 	defer srv.Close()
 
 	c, err := datagouv.NewClient(datagouv.Options{
-		CatalogBaseURL:          srv.URL + "/api/1",
-		TabularBaseURL:          srv.URL + "/api",
-		AllowLoopbackForTesting: true,
-		AllowHTTPForTesting:     true,
+		CatalogBaseURL:    srv.URL + "/api/1",
+		TabularBaseURL:    srv.URL + "/api",
+		AllowLoopback:     true,
+		AllowInsecureHTTP: true,
 	})
 	if err != nil {
 		t.Fatal(err)

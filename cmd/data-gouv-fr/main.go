@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/fmind/uai/runner"
+	"github.com/fmind/uai/cli"
 	"github.com/fmind/uai/surfaces"
 
 	"github.com/fmind/data-gouv-fr-uai/internal/app"
@@ -17,12 +17,12 @@ import (
 var version = "0.0.0-dev"
 
 func main() {
-	os.Exit(run(os.Args, runner.IO{Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr}, app.Options{Version: version}))
+	os.Exit(run(os.Args, cli.IO{Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr}, app.Options{Version: version}))
 }
 
-func run(args []string, ioCfg runner.IO, opts app.Options) int {
+func run(args []string, ioCfg cli.IO, opts app.Options) int {
 	signal.Ignore(syscall.SIGPIPE)
-	ctx, stop := runner.SignalContext()
+	ctx, stop := cli.SignalContext()
 	defer stop()
 
 	a, err := app.New(opts)

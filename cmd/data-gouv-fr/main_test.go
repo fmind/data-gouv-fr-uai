@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fmind/uai/runner"
+	"github.com/fmind/uai/cli"
 
 	datagouv "github.com/fmind/data-gouv-fr-uai"
 	"github.com/fmind/data-gouv-fr-uai/internal/app"
@@ -15,7 +15,7 @@ func TestRunEntrypoint(t *testing.T) {
 	t.Parallel()
 
 	var out, errBuf bytes.Buffer
-	code := run([]string{"data-gouv-fr", "schema"}, runner.IO{
+	code := run([]string{"data-gouv-fr", "schema"}, cli.IO{
 		Stdin:     strings.NewReader(""),
 		Stdout:    &out,
 		Stderr:    &errBuf,
@@ -26,7 +26,7 @@ func TestRunEntrypoint(t *testing.T) {
 	}
 
 	errBuf.Reset()
-	badCode := run([]string{"data-gouv-fr", "schema"}, runner.IO{Stderr: &errBuf}, app.Options{
+	badCode := run([]string{"data-gouv-fr", "schema"}, cli.IO{Stderr: &errBuf}, app.Options{
 		ClientOpts: datagouv.Options{CatalogBaseURL: "://bad"},
 	})
 	if badCode != 1 || errBuf.Len() == 0 {

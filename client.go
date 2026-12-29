@@ -21,13 +21,13 @@ const (
 
 // Options configures a pure Go data.gouv.fr SDK Client.
 type Options struct {
-	CatalogBaseURL          string
-	TabularBaseURL          string
-	DownloadAllowedHosts    []string
-	AllowLoopbackForTesting bool
-	AllowHTTPForTesting     bool
-	MaxDownloadBytes        int64
-	Secrets                 uai.SecretLookup
+	CatalogBaseURL       string
+	TabularBaseURL       string
+	DownloadAllowedHosts []string
+	AllowLoopback        bool
+	AllowInsecureHTTP    bool
+	MaxDownloadBytes     int64
+	Secrets              uai.SecretLookup
 }
 
 // Resource summarizes one dataset resource file on data.gouv.fr.
@@ -73,8 +73,8 @@ type QueryTabularInput struct {
 // TabularResult returns rows and metadata from tabular-api.data.gouv.fr.
 type TabularResult struct {
 	ResourceID string           `json:"resource_id"`
-	Meta       map[string]any   `json:"meta"`
-	Rows       []map[string]any `json:"rows" uai:"nonnull"`
+	Meta       map[string]any   `json:"meta"`               //allow:dynamic-map upstream tabular metadata is schema-less per resource
+	Rows       []map[string]any `json:"rows" uai:"nonnull"` //allow:dynamic-map tabular rows carry arbitrary dataset CSV/Parquet columns
 }
 
 // DownloadResourceInput downloads one resource file safely into a confined directory.
@@ -120,33 +120,33 @@ func NewClient(opts Options) (*Client, error) {
 		maxDL = DefaultDownloadLimit
 	}
 	catHTTP, err := httpclient.New(httpclient.Config{
-		AllowedHosts:            []string{catHost},
-		AllowLoopbackForTesting: opts.AllowLoopbackForTesting,
-		AllowHTTPForTesting:     opts.AllowHTTPForTesting,
-		MaxRetries:              httpclient.DefaultMaxRetries,
-		UserAgent:               "data-gouv-fr-uai/0.1.0",
+		AllowedHosts:      []string{catHost},
+		AllowLoopback:     opts.AllowLoopback,
+		AllowInsecureHTTP: opts.AllowInsecureHTTP,
+		MaxRetries:        httpclient.DefaultMaxRetries,
+		UserAgent:         "data-gouv-fr-uai/0.1.0",
 	})
 	if err != nil {
 		return nil, err
 	}
 	tabHTTP, err := httpclient.New(httpclient.Config{
-		AllowedHosts:            []string{tabHost},
-		AllowLoopbackForTesting: opts.AllowLoopbackForTesting,
-		AllowHTTPForTesting:     opts.AllowHTTPForTesting,
-		MaxRetries:              httpclient.DefaultMaxRetries,
-		UserAgent:               "data-gouv-fr-uai/0.1.0",
+		AllowedHosts:      []string{tabHost},
+		AllowLoopback:     opts.AllowLoopback,
+		AllowInsecureHTTP: opts.AllowInsecureHTTP,
+		MaxRetries:        httpclient.DefaultMaxRetries,
+		UserAgent:         "data-gouv-fr-uai/0.1.0",
 	})
 	if err != nil {
 		return nil, err
 	}
 	dlHTTP, err := httpclient.New(httpclient.Config{
-		AllowedHosts:            opts.DownloadAllowedHosts,
-		AllowPublicHTTPS:        len(opts.DownloadAllowedHosts) == 0,
-		AllowLoopbackForTesting: opts.AllowLoopbackForTesting,
-		AllowHTTPForTesting:     opts.AllowHTTPForTesting,
-		MaxResponseBytes:        maxDL,
-		MaxRetries:              1,
-		UserAgent:               "data-gouv-fr-uai/0.1.0",
+		AllowedHosts:      opts.DownloadAllowedHosts,
+		AllowPublicHTTPS:  len(opts.DownloadAllowedHosts) == 0,
+		AllowLoopback:     opts.AllowLoopback,
+		AllowInsecureHTTP: opts.AllowInsecureHTTP,
+		MaxResponseBytes:  maxDL,
+		MaxRetries:        1,
+		UserAgent:         "data-gouv-fr-uai/0.1.0",
 	})
 	if err != nil {
 		return nil, err
@@ -189,8 +189,8 @@ type searchWire struct {
 }
 
 type tabularWire struct {
-	Data []map[string]any `json:"data"`
-	Meta map[string]any   `json:"meta"`
+	Data []map[string]any `json:"data"` //allow:dynamic-map tabular rows carry arbitrary dataset CSV/Parquet columns
+	Meta map[string]any   `json:"meta"` //allow:dynamic-map upstream tabular metadata is schema-less per resource
 }
 
 // SearchDatasets queries the data.gouv.fr Catalog API v1 and returns a bounded Page.
@@ -283,7 +283,7 @@ func (c *Client) QueryTabular(ctx context.Context, in QueryTabularInput) (Tabula
 	}
 	meta := resp.Meta
 	if meta == nil {
-		meta = map[string]any{}
+		meta = map[string]any{} //allow:dynamic-map non-null empty tabular metadata map
 	}
 	return TabularResult{
 		ResourceID: rid,

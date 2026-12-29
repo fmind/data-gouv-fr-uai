@@ -59,7 +59,7 @@ func New(opts Options) (*uai.App, error) {
 		"resources": "Download dataset resource files safely",
 	}
 	a.SkillFS = datagouv.SkillFS
-	a.PromptsFS = datagouv.PromptsFS
+	a.PromptFS = datagouv.PromptFS
 	a.Origins = []uai.Origin{
 		{
 			Name:        "catalog",
@@ -96,7 +96,7 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		CursorParam:    "page",
 		Examples: []uai.Example{{
 			Name:  "dvf-search",
-			Input: map[string]any{"q": "dvf", "page_size": 5},
+			Input: map[string]any{"q": "dvf", "page_size": 5}, //allow:dynamic-map UAI example input payload
 		}},
 	}, func(ctx context.Context, in datagouv.SearchDatasetsInput) (uai.Page[datagouv.Dataset], error) {
 		uai.SetResponseMeta(ctx, uai.ResponseMeta{CacheMaxAge: 5 * time.Minute})
@@ -126,7 +126,7 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		HTTPPath:    "/v1/tabular/{resource_id}",
 		Examples: []uai.Example{{
 			Name:  "filter-departement",
-			Input: map[string]any{"resource_id": "851d342f-9c96-41c1-924a-11a7a7aae8a6", "filters": map[string]string{"code_geo": "01"}, "page_size": 5},
+			Input: map[string]any{"resource_id": "851d342f-9c96-41c1-924a-11a7a7aae8a6", "filters": map[string]string{"code_geo": "01"}, "page_size": 5}, //allow:dynamic-map UAI example input payload
 		}},
 	}, func(ctx context.Context, in datagouv.QueryTabularInput) (datagouv.TabularResult, error) {
 		uai.SetResponseMeta(ctx, uai.ResponseMeta{CacheMaxAge: 5 * time.Minute})
@@ -135,12 +135,13 @@ func registerOperations(a *uai.App, client *datagouv.Client, dlDir string) error
 		return err
 	}
 
-	return uai.HandleWrite(a, false, true, uai.OpSpec[datagouv.DownloadResourceInput, uai.DownloadReceipt]{
-		ID:         "resources.download",
-		Summary:    "Download a dataset resource file safely via os.Root and emit a JSON receipt",
-		HTTPMethod: http.MethodPost,
-		HTTPPath:   "/v1/resources/download",
-		Auth:       uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
+	return uai.HandleWrite(a, uai.OpSpec[datagouv.DownloadResourceInput, uai.DownloadReceipt]{
+		ID:          "resources.download",
+		Summary:     "Download a dataset resource file safely via os.Root and emit a JSON receipt",
+		HTTPMethod:  http.MethodPost,
+		HTTPPath:    "/v1/resources/download",
+		Annotations: uai.Mutating().AsIdempotent(),
+		Auth:        uai.AuthSpec{Mode: uai.AuthOptional, Secrets: []string{datagouv.SecretAPIKeyName}},
 		DryRun: func(_ context.Context, in datagouv.DownloadResourceInput) (uai.DryRunResult, error) {
 			return uai.DryRunResult{
 				DryRun: true,

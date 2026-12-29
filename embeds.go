@@ -10,7 +10,7 @@ import "embed"
 //go:embed skills
 var SkillFS embed.FS
 
-// PromptsFS embeds curated reusable prompt templates under prompts/.
+// PromptFS embeds curated reusable prompt templates under prompts/.
 //
 //go:embed prompts
-var PromptsFS embed.FS
+var PromptFS embed.FS

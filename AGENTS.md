@@ -4,7 +4,7 @@
 
 ## Principles
 
-- **Pure SDK isolation**: Keep the root `datagouv` package free of `uai/runner` and `uai/transport/*`; wire `uai.App` in `internal/app/` and binary surfaces in `cmd/data-gouv-fr/`.
+- **Pure SDK isolation**: Keep the root `datagouv` package free of `uai/cli`, `uai/mcp`, and `uai/httpapi`; wire `uai.App` in `internal/app/` and binary surfaces in `cmd/data-gouv-fr/`.
 - **Strict origin isolation**: Pin `DATA_GOUV_API_KEY` exclusively to `www.data.gouv.fr`; never send credentials to `tabular-api.data.gouv.fr` or download hosts.
 - **Zero manifest or claims drift**: Regenerate `claims/` via `mise run claims` and keep checked-in `plugin.json`, `mcp.json`, and `server.json` byte-identical to `uai/manifest` output.
 

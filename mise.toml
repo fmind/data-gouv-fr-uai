@@ -4,6 +4,7 @@
 min_version = "2026.12.12"
 
 [settings]
+disable_backends = ["asdf"]
 lockfile = true
 lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64", "windows-x64"]
 locked_require_checksum = true
@@ -22,7 +23,7 @@ GOPRIVATE = "github.com/fmind/*"
 GOTOOLCHAIN = "local"
 
 [tools]
-arbitre = { version = "3.1.0", os = ["linux", "macos"] }
+arbitre = { version = "3.2.0", os = ["linux", "macos"] }
 betterleaks = { version = "2.0.3", os = ["linux", "macos"] }
 dprint = { version = "0.67.2", os = ["linux", "macos"] }
 go = "1.27.5"
@@ -33,8 +34,9 @@ lychee = { version = "0.24.2", os = ["linux", "macos"] }
 shellcheck = { version = "0.12.0", os = ["linux", "macos"] }
 
 [tasks.all]
-description = "Run check, test, coverage, and build"
-run = [{ task = "check" }, { task = "test" }, { task = "coverage" }, { task = "build" }]
+description = "Run check and single-pass race coverage + claims in parallel, then build"
+depends = ["check", "coverage"]
+run = [{ task = "build" }]
 
 [tasks.build]
 description = "Compile all Go packages and static binary"
@@ -59,7 +61,7 @@ run = [
   "lefthook validate",
   "dprint check",
   "lychee --offline --include-fragments --no-progress --extensions md .",
-  "arbitre --strict-exit",
+  "arbitre",
   "betterleaks config check --config .betterleaks.toml",
   "betterleaks fs . --config .betterleaks.toml --redact=100 --no-banner",
 ]
@@ -74,9 +76,9 @@ description = "Remove build artifacts and temporary coverage files"
 run = "rm -rf bin dist tmp coverage.out"
 
 [tasks.coverage]
-description = "Run unit and black-box coverage and enforce package and total floors"
+description = "Run single-pass race tests, verify claims/ drift, and enforce coverage floors"
 env.TZ = "UTC"
-run = "go tool covcheck"
+run = "go tool uai covcheck --claims"
 
 [tasks.manifests]
 description = "Regenerate plugin.json, mcp.json, and server.json deterministically"
@@ -93,11 +95,40 @@ run = [
 description = "Download Go modules and install Git hooks"
 run = ["go mod download", "lefthook install"]
 
+[tasks.secure]
+description = "Run online security and link audits (weekly in security.yml)"
+output = "summary"
+run = [
+  { task = "vuln" },
+  { task = "caps" },
+  "mise audit --no-global",
+  "arbitre --online=strict --strict-exit",
+  "lychee --include-fragments --no-progress --max-concurrency 4 --retry-wait-time 5 --timeout 20 --max-retries 5 --extensions md .",
+]
+
 [tasks.test]
 description = "Run offline tests and verify claims/ drift in one pass"
 env.TZ = "UTC"
 run = "gotestsum --format pkgname --format-hide-empty-pkg --raw-command -- go tool go-claims check -test-json -race ./... -- -shuffle=on"
 
+[tasks.upgrade]
+description = "Upgrade Go deps, Go tools, mise pins, GitHub Actions SHAs, and dprint plugins"
+run = [
+  "go get -u ./...",
+  "go get -u tool",
+  "go get -modfile=tools/capslock.mod -u tool",
+  "go get -modfile=tools/govulncheck.mod -u tool",
+  "go mod tidy",
+  "dot tool mise upgrade",
+  "arbitre update --apply",
+  "dprint config update --minimum-dependency-age P2D --yes",
+]
+
 [tasks.vuln]
 description = "Scan Go dependencies and stdlib for known vulnerabilities"
 run = "go tool -modfile=tools/govulncheck.mod govulncheck ./..."
+
+[tasks.watch]
+description = "Re-run the test suite on file changes"
+env.TZ = "UTC"
+run = "gotestsum --watch --format pkgname --format-hide-empty-pkg -- -race ./..."
