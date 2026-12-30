@@ -10,18 +10,39 @@
 - **Curated HTTP API**: `data-gouv-fr api agent` (OpenAPI 3.1.0, RFC 9457, `/llms.txt`, `.well-known/api-catalog`, co-mounted `/mcp`).
 - **Skills, Prompts & Plugins**: Embedded `skills/data-gouv-fr/`, `prompts/dataset-audit.md`, and deterministic `plugin.json` and `mcp.json`.
 
+## Install
+
+Install the static binary with completions on macOS or Linux via [Homebrew](https://github.com/fmind/homebrew-tap):
+
+```bash
+brew install fmind/tap/data-gouv-fr
+```
+
+Install on Windows (x64 or ARM64) via [Scoop](https://github.com/fmind/scoop-bucket):
+
+```powershell
+scoop bucket add fmind https://github.com/fmind/scoop-bucket
+scoop install fmind/data-gouv-fr
+```
+
+Or run directly with Go 1.27:
+
+```bash
+go run github.com/fmind/data-gouv-fr-uai/cmd/data-gouv-fr@latest --version
+```
+
 ## Quickstart
 
 ```bash
 # Search French open datasets with field projection:
-go run ./cmd/data-gouv-fr datasets search --q dvf --fields id,title,organization --page-size 5
+data-gouv-fr datasets search --q dvf --fields id,title,organization --page-size 5
 
 # Inspect dataset metadata and resources:
-go run ./cmd/data-gouv-fr datasets get --id 5c4ae55a634f4117716d5656 --fields id,title,resource_count
+data-gouv-fr datasets get --id 5c4ae55a634f4117716d5656 --fields id,title,resource_count
 
 # Start local MCP server over stdio or HTTP:
-go run ./cmd/data-gouv-fr mcp stdio
-go run ./cmd/data-gouv-fr api agent --listen 127.0.0.1:8080 --mount-mcp
+data-gouv-fr mcp stdio
+data-gouv-fr api agent --listen 127.0.0.1:8080 --mount-mcp
 ```
 
 ## Development
