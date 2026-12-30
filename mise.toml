@@ -110,7 +110,7 @@ run = [
 [tasks.test]
 description = "Run offline tests and verify claims/ drift in one pass"
 env.TZ = "UTC"
-run = "gotestsum --format pkgname --format-hide-empty-pkg --raw-command -- go tool go-claims check -test-json -race ./... -- -shuffle=on"
+run = "gotestsum --format pkgname --format-hide-empty-pkg --raw-command -- go tool go-claims check -test-json -race ./... -- -shuffle=on -cover"
 
 [tasks.upgrade]
 description = "Upgrade Go deps, Go tools, GitHub Actions SHAs, and dprint plugins"

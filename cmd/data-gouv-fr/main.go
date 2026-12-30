@@ -21,7 +21,9 @@ func main() {
 }
 
 func run(args []string, ioCfg cli.IO, opts app.Options) int {
-	signal.Ignore(syscall.SIGPIPE)
+	sigPipe := make(chan os.Signal, 1)
+	signal.Notify(sigPipe, syscall.SIGPIPE)
+	defer signal.Stop(sigPipe)
 	ctx, stop := cli.SignalContext()
 	defer stop()
 
