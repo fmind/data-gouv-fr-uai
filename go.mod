@@ -22,10 +22,7 @@ require (
 	golang.org/x/time v0.16.0 // indirect
 )
 
-tool (
-	github.com/fmind/go-claims/cmd/go-claims
-	github.com/fmind/uai/cmd/uai
-)
+tool github.com/fmind/go-claims/cmd/go-claims
 
 ignore (
 	claims
