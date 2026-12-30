@@ -13,12 +13,12 @@ import (
 
 	"github.com/fmind/go-claims"
 	"github.com/fmind/uai"
-	"github.com/fmind/uai/cli"
 	"github.com/fmind/uai/prompt"
 	"github.com/fmind/uai/secrets"
 	"github.com/fmind/uai/skill"
 	"github.com/fmind/uai/surfaces"
-	"github.com/fmind/uai/uaitest"
+	"github.com/fmind/uai/surfaces/cli"
+	"github.com/fmind/uai/surfaces/uaitest"
 
 	datagouv "github.com/fmind/data-gouv-fr-uai"
 	"github.com/fmind/data-gouv-fr-uai/internal/app"
@@ -26,8 +26,8 @@ import (
 
 var modPilot = claims.Module{
 	Slug:        "pilot",
-	Title:       "data.gouv.fr UAI Six-Surface Pilot",
-	Description: "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.",
+	Title:       "data.gouv.fr UAI Multi-Surface Adapter",
+	Description: "End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-gouv-fr-uai using surfaces/uaitest.",
 }
 
 type fakeDataGouv struct {
@@ -52,7 +52,7 @@ func newFakeDataGouv(t *testing.T) *fakeDataGouv {
 			_, _ = w.Write([]byte(`{"id":"dvf-2026","title":"Demandes de valeurs foncieres","organization":{"name":"DGFiP"},"last_modified":"2026-12-01","page":"https://www.data.gouv.fr/datasets/dvf-2026","resources":[{"id":"res-csv-1","title":"DVF CSV","format":"CSV","url":"` + f.catalog.URL + `/files/dvf.csv"}]}`))
 		case "/files/dvf.csv":
 			w.Header().Set("Content-Type", "text/csv")
-			_, _ = w.Write([]byte("commune,valeur\nYutz,250000\n"))
+			_, _ = w.Write([]byte("commune,valeur\nParis,250000\n"))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 			_, _ = w.Write([]byte(`{"message":"not found"}`))
@@ -64,7 +64,7 @@ func newFakeDataGouv(t *testing.T) *fakeDataGouv {
 		f.sawTabularKey = r.Header.Get("X-Api-Key")
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/api/resources/11111111-1111-1111-1111-111111111111/data/" {
-			_, _ = w.Write([]byte(`{"meta":{"total":1},"data":[{"commune":"Yutz","code_commune":"57757"}]}`))
+			_, _ = w.Write([]byte(`{"meta":{"total":1},"data":[{"commune":"Paris","code_commune":"75056"}]}`))
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)
@@ -134,7 +134,7 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 			}
 			tab, err := client.QueryTabular(t.Context(), datagouv.QueryTabularInput{
 				ResourceID: "11111111-1111-1111-1111-111111111111",
-				Filters:    map[string]string{"code_commune": "57757"},
+				Filters:    map[string]string{"code_commune": "75056"},
 			})
 			if err != nil || len(tab.Rows) != 1 || env.sawTabularKey != "" {
 				c.Fatalf("QueryTabular failed or leaked key: tab=%+v key=%q err=%v", tab, env.sawTabularKey, err)
@@ -195,10 +195,10 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=57757"}, cli.IO{
+			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=75056"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
-			if code != uai.ExitOK || !strings.Contains(out.String(), `"commune":"Yutz"`) {
+			if code != uai.ExitOK || !strings.Contains(out.String(), `"commune":"Paris"`) {
 				c.Fatalf("CLI tabular query with k=v filter failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 			}
 
@@ -270,44 +270,37 @@ func TestPilotMCPRealClientConformance(t *testing.T) {
 	})
 }
 
-func TestPilotDualHTTPAndNativeProxy(t *testing.T) {
+func TestPilotCuratedHTTPAPI(t *testing.T) {
 	t.Parallel()
 
 	modPilot.Test(t, claims.Spec{
-		ID:          "PILOT-DUAL-HTTP",
-		Title:       "Dual HTTP serves OpenAPI 3.1.0 api-agent discovery and isolates /catalog and /tabular in api-native proxy",
-		Description: "Uses uaitest.VerifyAgentHTTP and uaitest.VerifyNativeProxy to verify discovery, headers, typed endpoints, per-origin credential isolation, and traversal blocks.",
-		Tags:        []string{"http", "proxy", "security"},
+		ID:          "PILOT-HTTP-API",
+		Title:       "Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular",
+		Description: "Uses uaitest.VerifyAgentHTTP to verify OpenAPI 3.1.0, RFC 9457, .well-known discovery, typed endpoints, and origin credential isolation.",
+		Tags:        []string{"http", "security"},
 	}, func(c *claims.C) {
 		env := newFakeDataGouv(t)
 		a := env.app(t, t.TempDir())
 
-		c.Step("Verify api-agent discovery stack and typed endpoints via uaitest", func() {
+		c.Step("Verify api-agent discovery stack, typed endpoints, and Catalog vs Tabular secret isolation", func() {
+			env.sawCatalogKey = ""
+			env.sawTabularKey = ""
 			uaitest.VerifyAgentHTTP(t, a, uaitest.AgentHTTPOptions{
-				PublicURL:  "https://data-gouv-fr.example.com",
-				OpSchemaID: "datasets.search",
-				RejectPath: "/v1/datasets?q=dvf",
+				PublicURL:   "https://data-gouv-fr.example.com",
+				OpSchemaID:  "datasets.search",
+				RejectPath:  "/v1/datasets?q=dvf",
+				ExpectSkill: true,
 				ProbePaths: []string{
 					"/.well-known/agent-skills/data-gouv-fr/skill.tar.gz",
 					"/v1/prompts/dataset-audit",
 					"/v1/datasets?q=dvf&fields=title",
-					"/v1/tabular/11111111-1111-1111-1111-111111111111?filters%5Bcode_commune%5D=57757",
+					"/v1/tabular/11111111-1111-1111-1111-111111111111?filters%5Bcode_commune%5D=75056",
 				},
-			})
-		})
-
-		c.Step("Verify api-native isolates /catalog X-API-KEY from /tabular and rejects traversal and mutations", func() {
-			env.sawCatalogKey = ""
-			env.sawTabularKey = ""
-			uaitest.VerifyNativeProxy(t, a.Origins, uaitest.ProxyOptions{
-				Secrets:     env.secResolver,
-				ValidPaths:  []string{"/catalog/datasets/", "/tabular/resources/11111111-1111-1111-1111-111111111111/data/"},
-				TraversalAt: "/catalog",
 			})
 			if env.sawCatalogKey != "dg-secret-key" || env.sawTabularKey != "" {
 				c.Fatalf("origin credential isolation violated: catalog=%q tabular=%q", env.sawCatalogKey, env.sawTabularKey)
 			}
-			c.Record("dual_http_verified", true)
+			c.Record("agent_http_verified", true)
 		})
 	})
 }
@@ -317,7 +310,7 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 
 	modPilot.Test(t, claims.Spec{
 		ID:          "PILOT-BUNDLES-AND-MANIFESTS",
-		Title:       "Embedded skill, prompt catalog, bf.yaml loop asset, and generated plugin.json/mcp.json/server.json have zero drift",
+		Title:       "Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift",
 		Description: "Validates skills/data-gouv-fr/ (including assets/bf-loop.yaml), prompts/dataset-audit.md dry-render, built-in CLI manifest check, and uaitest.VerifyManifests.",
 		Tags:        []string{"skills", "prompts", "security"},
 	}, func(c *claims.C) {
@@ -342,7 +335,7 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 			c.Fatalf("prompt.Check failed: %v", err)
 		}
 
-		uaitest.VerifyManifests(t, a, ".", uaitest.ManifestOptions{ServerName: "io.github.fmind/data-gouv-fr-uai"})
+		uaitest.VerifyManifests(t, a, ".", uaitest.ManifestOptions{})
 
 		var out, errBuf bytes.Buffer
 		if code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, cli.IO{
@@ -350,6 +343,6 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 		}); code != uai.ExitOK {
 			c.Fatalf("built-in manifest check failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 		}
-		c.Record("manifests_zero_drift", []string{"plugin.json", "mcp.json", "server.json"})
+		c.Record("manifests_zero_drift", []string{"plugin.json", "mcp.json"})
 	})
 }

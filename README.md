@@ -1,12 +1,28 @@
 # data-gouv-fr-uai
 
-**`github.com/fmind/data-gouv-fr-uai`** is the pilot **Universal Agentic Interface (UAI)** repository wrapping France's official open-data platform (`www.data.gouv.fr` Catalog API v1 + `tabular-api.data.gouv.fr` + confined resource downloads) once and projecting all six surfaces from one static binary:
+[![CI](https://github.com/fmind/data-gouv-fr-uai/actions/workflows/ci.yml/badge.svg)](https://github.com/fmind/data-gouv-fr-uai/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/github.com/fmind/data-gouv-fr-uai.svg)](https://pkg.go.dev/github.com/fmind/data-gouv-fr-uai) [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://go.dev/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-- **Pure Go SDK**: Root package `datagouv` imports zero CLI, MCP, or HTTP server dependencies.
-- **Agent-First CLI**: `data-gouv-fr datasets search`, `datasets get`, `tabular query`, `resources download`, `schema`, `utcp`, `manifest`, `skill`, `prompt`, `completion`.
-- **MCP Server**: `data-gouv-fr mcp stdio` and `data-gouv-fr mcp http` (`2026-07-28` + `2025-11-25`, `stateless-json`, `streamable-sse`, opt-in `stateful`).
-- **Dual HTTP API**: `data-gouv-fr api agent` (OpenAPI 3.1.0, RFC 9457, `/llms.txt`, `.well-known`) and opt-in `data-gouv-fr api native` (`/catalog/*`, `/tabular/*`).
-- **Skills, Prompts & Plugins**: Embedded `skills/data-gouv-fr/`, `prompts/dataset-audit.md`, and deterministic `plugin.json`, `mcp.json`, `server.json`.
+**`github.com/fmind/data-gouv-fr-uai`** is a **Universal Agentic Interface ([UAI](https://github.com/fmind/uai))** repository wrapping France's official open-data platform (`www.data.gouv.fr` Catalog API v1 + `tabular-api.data.gouv.fr` + confined resource downloads) once and projecting every surface from one static binary:
+
+- **Pure Go SDK**: Root package `datagouv` imports only `github.com/fmind/uai` (2 direct runtime dependencies) with zero CLI, MCP, or HTTP server dependencies.
+- **Agent-First CLI**: `data-gouv-fr datasets search`, `datasets get`, `tabular query`, `resources download`, `schema`, `manifest`, `skill`, `prompt`, `completion`.
+- **Stateless MCP Server**: `data-gouv-fr mcp stdio` and `data-gouv-fr mcp http` (`2026-07-28` + `2025-11-25`, `stateless-json` and `streamable-sse`).
+- **Curated HTTP API**: `data-gouv-fr api agent` (OpenAPI 3.1.0, RFC 9457, `/llms.txt`, `.well-known/api-catalog`, co-mounted `/mcp`).
+- **Skills, Prompts & Plugins**: Embedded `skills/data-gouv-fr/`, `prompts/dataset-audit.md`, and deterministic `plugin.json` and `mcp.json`.
+
+## Quickstart
+
+```bash
+# Search French open datasets with field projection:
+go run ./cmd/data-gouv-fr datasets search --q dvf --fields id,title,organization --page-size 5
+
+# Inspect dataset metadata and resources:
+go run ./cmd/data-gouv-fr datasets get --id 5c4ae55a634f4117716d5656 --fields id,title,resource_count
+
+# Start local MCP server over stdio or HTTP:
+go run ./cmd/data-gouv-fr mcp stdio
+go run ./cmd/data-gouv-fr api agent --listen 127.0.0.1:8080 --mount-mcp
+```
 
 ## Development
 

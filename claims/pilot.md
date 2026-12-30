@@ -1,6 +1,6 @@
-# data.gouv.fr UAI Six-Surface Pilot
+# data.gouv.fr UAI Multi-Surface Adapter
 
-End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.
+End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-gouv-fr-uai using surfaces/uaitest.
 
 | Total | Implemented | Todo | Skipped | Broken |
 | ----: | ----------: | ---: | ------: | -----: |
@@ -8,21 +8,21 @@ End-to-end black-box verification of all six UAI surfaces on github.com/fmind/da
 
 ## Overview
 
-| Status        | ID                                                                                                                                                                    | Title                                                                                                                            | Source                                          |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [implemented] | [PILOT-BUNDLES-AND-MANIFESTS](#pilot-bundles-and-manifests-embedded-skill-prompt-catalog-bfyaml-loop-asset-and-generated-pluginjsonmcpjsonserverjson-have-zero-drift) | Embedded skill, prompt catalog, bf.yaml loop asset, and generated plugin.json/mcp.json/server.json have zero drift               | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-CLI-SURFACE](#pilot-cli-surface-compiled-binary-and-runner-expose-json-cli---fields-kv-filters-schema-manifest-check-dry-run-downloads-and-semantic-exits)     | Compiled binary and runner expose JSON CLI, --fields, k=v filters, schema, manifest check, dry-run downloads, and semantic exits | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-DUAL-HTTP](#pilot-dual-http-dual-http-serves-openapi-310-api-agent-discovery-and-isolates-catalog-and-tabular-in-api-native-proxy)                             | Dual HTTP serves OpenAPI 3.1.0 api-agent discovery and isolates /catalog and /tabular in api-native proxy                        | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-MCP-SURFACE](#pilot-mcp-surface-live-mcp-client-negotiates-2026-07-28-and-2025-11-25-across-stateless-json-and-streamable-sse-modes)                           | Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes                              | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-PURE-SDK](#pilot-pure-sdk-pure-go-sdk-isolates-catalog-credentials-from-tabular-confines-downloads-to-0600-osroot-and-compiles-zero-transport-bloat)           | Pure Go SDK isolates Catalog credentials from Tabular, confines downloads to 0600 os.Root, and compiles zero transport bloat     | [`claim_pilot_test.go`](../claim_pilot_test.go) |
+| Status        | ID                                                                                                                                                                | Title                                                                                                                            | Source                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| [implemented] | [PILOT-BUNDLES-AND-MANIFESTS](#pilot-bundles-and-manifests-embedded-skill-prompt-catalog-loop-asset-and-generated-pluginjsonmcpjson-have-zero-drift)              | Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift                                   | [`claim_pilot_test.go`](../claim_pilot_test.go) |
+| [implemented] | [PILOT-CLI-SURFACE](#pilot-cli-surface-compiled-binary-and-runner-expose-json-cli---fields-kv-filters-schema-manifest-check-dry-run-downloads-and-semantic-exits) | Compiled binary and runner expose JSON CLI, --fields, k=v filters, schema, manifest check, dry-run downloads, and semantic exits | [`claim_pilot_test.go`](../claim_pilot_test.go) |
+| [implemented] | [PILOT-HTTP-API](#pilot-http-api-curated-http-api-agent-serves-openapi-310-discovery-typed-endpoints-and-isolates-catalog-credentials-from-tabular)               | Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular            | [`claim_pilot_test.go`](../claim_pilot_test.go) |
+| [implemented] | [PILOT-MCP-SURFACE](#pilot-mcp-surface-live-mcp-client-negotiates-2026-07-28-and-2025-11-25-across-stateless-json-and-streamable-sse-modes)                       | Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes                              | [`claim_pilot_test.go`](../claim_pilot_test.go) |
+| [implemented] | [PILOT-PURE-SDK](#pilot-pure-sdk-pure-go-sdk-isolates-catalog-credentials-from-tabular-confines-downloads-to-0600-osroot-and-compiles-zero-transport-bloat)       | Pure Go SDK isolates Catalog credentials from Tabular, confines downloads to 0600 os.Root, and compiles zero transport bloat     | [`claim_pilot_test.go`](../claim_pilot_test.go) |
 
-## PILOT-BUNDLES-AND-MANIFESTS: Embedded skill, prompt catalog, bf.yaml loop asset, and generated plugin.json/mcp.json/server.json have zero drift
+## PILOT-BUNDLES-AND-MANIFESTS: Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift
 
 Validates skills/data-gouv-fr/ (including assets/bf-loop.yaml), prompts/dataset-audit.md dry-render, built-in CLI manifest check, and uaitest.VerifyManifests.
 
 Records:
 
-- `manifests_zero_drift`: `["plugin.json","mcp.json","server.json"]`
+- `manifests_zero_drift`: `["plugin.json","mcp.json"]`
 
 Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `prompts` `security` `skills`
 
@@ -41,20 +41,19 @@ Records:
 
 Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `cli`
 
-## PILOT-DUAL-HTTP: Dual HTTP serves OpenAPI 3.1.0 api-agent discovery and isolates /catalog and /tabular in api-native proxy
+## PILOT-HTTP-API: Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular
 
-Uses uaitest.VerifyAgentHTTP and uaitest.VerifyNativeProxy to verify discovery, headers, typed endpoints, per-origin credential isolation, and traversal blocks.
+Uses uaitest.VerifyAgentHTTP to verify OpenAPI 3.1.0, RFC 9457, .well-known discovery, typed endpoints, and origin credential isolation.
 
 Steps:
 
-- [x] Verify api-agent discovery stack and typed endpoints via uaitest
-- [x] Verify api-native isolates /catalog X-API-KEY from /tabular and rejects traversal and mutations
+- [x] Verify api-agent discovery stack, typed endpoints, and Catalog vs Tabular secret isolation
 
 Records:
 
-- `dual_http_verified`: `true`
+- `agent_http_verified`: `true`
 
-Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `http` `proxy` `security`
+Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `http` `security`
 
 ## PILOT-MCP-SURFACE: Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes
 

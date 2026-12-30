@@ -19,8 +19,8 @@
       "json": "json/pilot.json",
       "markdown": "pilot.md",
       "slug": "pilot",
-      "summary": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.",
-      "title": "data.gouv.fr UAI Six-Surface Pilot"
+      "summary": "End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-gouv-fr-uai using surfaces/uaitest.",
+      "title": "data.gouv.fr UAI Multi-Surface Adapter"
     }
   ],
   "open_items": [],
@@ -65,16 +65,6 @@
         "total": 1
       },
       "tag": "prompts"
-    },
-    {
-      "counts": {
-        "broken": 0,
-        "implemented": 1,
-        "skipped": 0,
-        "todo": 0,
-        "total": 1
-      },
-      "tag": "proxy"
     },
     {
       "counts": {

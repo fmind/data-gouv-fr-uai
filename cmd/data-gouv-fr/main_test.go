@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/fmind/uai/cli"
+	"github.com/fmind/uai/surfaces/cli"
 
 	datagouv "github.com/fmind/data-gouv-fr-uai"
 	"github.com/fmind/data-gouv-fr-uai/internal/app"

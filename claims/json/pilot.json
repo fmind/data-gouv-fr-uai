@@ -10,8 +10,7 @@
               "key": "manifests_zero_drift",
               "value": [
                 "plugin.json",
-                "mcp.json",
-                "server.json"
+                "mcp.json"
               ]
             }
           ],
@@ -34,7 +33,7 @@
         "security",
         "skills"
       ],
-      "title": "Embedded skill, prompt catalog, bf.yaml loop asset, and generated plugin.json/mcp.json/server.json have zero drift"
+      "title": "Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift"
     },
     {
       "cases": [
@@ -82,7 +81,7 @@
           "reason": null,
           "records": [
             {
-              "key": "dual_http_verified",
+              "key": "agent_http_verified",
               "value": true
             }
           ],
@@ -90,31 +89,26 @@
           "steps": [
             {
               "status": "passed",
-              "title": "Verify api-agent discovery stack and typed endpoints via uaitest"
-            },
-            {
-              "status": "passed",
-              "title": "Verify api-native isolates /catalog X-API-KEY from /tabular and rejects traversal and mutations"
+              "title": "Verify api-agent discovery stack, typed endpoints, and Catalog vs Tabular secret isolation"
             }
           ]
         }
       ],
       "declared_status": "implemented",
-      "id": "PILOT-DUAL-HTTP",
+      "id": "PILOT-HTTP-API",
       "id_explicit": true,
-      "qualname": "TestPilotDualHTTPAndNativeProxy",
+      "qualname": "TestPilotCuratedHTTPAPI",
       "section": null,
       "source": {
         "path": "claim_pilot_test.go"
       },
       "status": "implemented",
-      "summary": "Uses uaitest.VerifyAgentHTTP and uaitest.VerifyNativeProxy to verify discovery, headers, typed endpoints, per-origin credential isolation, and traversal blocks.",
+      "summary": "Uses uaitest.VerifyAgentHTTP to verify OpenAPI 3.1.0, RFC 9457, .well-known discovery, typed endpoints, and origin credential isolation.",
       "tags": [
         "http",
-        "proxy",
         "security"
       ],
-      "title": "Dual HTTP serves OpenAPI 3.1.0 api-agent discovery and isolates /catalog and /tabular in api-native proxy"
+      "title": "Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular"
     },
     {
       "cases": [
@@ -199,8 +193,8 @@
     "todo": 0,
     "total": 5
   },
-  "description": "End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest.",
+  "description": "End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-gouv-fr-uai using surfaces/uaitest.",
   "schema_version": 2,
   "slug": "pilot",
-  "title": "data.gouv.fr UAI Six-Surface Pilot"
+  "title": "data.gouv.fr UAI Multi-Surface Adapter"
 }

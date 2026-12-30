@@ -1,6 +1,6 @@
 // Command data-gouv-fr exposes France's data.gouv.fr open-data platform across
-// CLI, MCP (stdio + Streamable HTTP), Dual HTTP (api-agent + api-native),
-// UTCP, Agent Skills, and Prompts from one static UAI binary.
+// CLI, stateless MCP (stdio + Streamable HTTP), curated HTTP API (api-agent),
+// Agent Skills, Prompts, and Agent Plugins 1.1.0 from one static UAI binary.
 package main
 
 import (
@@ -8,8 +8,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/fmind/uai/cli"
 	"github.com/fmind/uai/surfaces"
+	"github.com/fmind/uai/surfaces/cli"
 
 	"github.com/fmind/data-gouv-fr-uai/internal/app"
 )

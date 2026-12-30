@@ -19,7 +19,6 @@ locked = true
 dir = "{{config_root}}"
 
 [env]
-GOPRIVATE = "github.com/fmind/data-gouv-fr-uai"
 GOTOOLCHAIN = "local"
 
 [tools]
@@ -88,7 +87,7 @@ description = "Download Go modules and install Git hooks"
 run = ["go mod download", "lefthook install"]
 
 [tasks.manifests]
-description = "Regenerate plugin.json, mcp.json, and server.json deterministically"
+description = "Regenerate plugin.json and mcp.json deterministically"
 run = "go run -ldflags '-X main.version=0.1.0' ./cmd/data-gouv-fr manifest generate --dir ."
 
 [tasks.secure]

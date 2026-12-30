@@ -2,10 +2,10 @@
 
 ## Upstream Origins
 
-| Origin  | Base URL                               | Auth                                       | Proxy Prefix |
-| :------ | :------------------------------------- | :----------------------------------------- | :----------- |
-| Catalog | `https://www.data.gouv.fr/api/1`       | Optional `X-API-KEY` (`DATA_GOUV_API_KEY`) | `/catalog`   |
-| Tabular | `https://tabular-api.data.gouv.fr/api` | None (never receives Catalog API key)      | `/tabular`   |
+| Origin  | Base URL                               | Auth                                       |
+| :------ | :------------------------------------- | :----------------------------------------- |
+| Catalog | `https://www.data.gouv.fr/api/1`       | Optional `X-API-KEY` (`DATA_GOUV_API_KEY`) |
+| Tabular | `https://tabular-api.data.gouv.fr/api` | None (never receives Catalog API key)      |
 
 ## Operations
 
@@ -18,5 +18,4 @@
 
 - **CLI**: `data-gouv-fr datasets search --q dvf --fields id,title`
 - **MCP**: `data-gouv-fr mcp stdio` or `data-gouv-fr mcp http --mode stateless-json`
-- **HTTP Agent API**: `data-gouv-fr api agent --listen 127.0.0.1:8080`
-- **HTTP Native Proxy (opt-in)**: `data-gouv-fr api native --listen 127.0.0.1:8081`
+- **HTTP Agent API**: `data-gouv-fr api agent --listen 127.0.0.1:8080 --mount-mcp`

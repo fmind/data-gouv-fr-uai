@@ -54,17 +54,11 @@ jobs:
           python3 - "$want" <<'PY'
           import json, sys
           want = sys.argv[1]
-          for path in ("plugin.json", "server.json"):
-              with open(path, encoding="utf-8") as fh:
-                  data = json.load(fh)
-              got = data.get("version")
-              if got != want:
-                  raise SystemExit(f"{path}: version {got!r} != tag {want!r}")
-              if path == "server.json":
-                  for pkg in data.get("packages", []):
-                      pgot = pkg.get("version")
-                      if pgot != want:
-                          raise SystemExit(f"{path}: package version {pgot!r} != tag {want!r}")
+          with open("plugin.json", encoding="utf-8") as fh:
+              data = json.load(fh)
+          got = data.get("version")
+          if got != want:
+              raise SystemExit(f"plugin.json: version {got!r} != tag {want!r}")
           with open("mcp.json", encoding="utf-8") as fh:
               mcp = json.load(fh)
           if "data-gouv-fr" not in mcp.get("mcpServers", {}):

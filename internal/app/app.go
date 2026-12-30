@@ -1,5 +1,5 @@
 // Package app wires the pure Go datagouv SDK onto a uai.App with embedded
-// skills, prompts, and declared multi-origin proxy metadata.
+// skills, prompts, and declared origin metadata.
 package app
 
 import (
@@ -20,7 +20,7 @@ type Options struct {
 }
 
 // New constructs and validates the data-gouv-fr uai.App projecting Catalog,
-// Tabular, and confined resource downloads across all six UAI surfaces.
+// Tabular, and confined resource downloads across UAI surfaces.
 func New(opts Options) (*uai.App, error) {
 	ver := opts.Version
 	if ver == "" {
@@ -62,16 +62,14 @@ func New(opts Options) (*uai.App, error) {
 	a.PromptFS = datagouv.PromptFS
 	a.Origins = []uai.Origin{
 		{
-			Name:        "catalog",
-			BaseURL:     catBase,
-			MountPrefix: "/catalog",
-			SecretName:  datagouv.SecretAPIKeyName,
-			AuthHeader:  "X-API-KEY",
+			Name:       "catalog",
+			BaseURL:    catBase,
+			SecretName: datagouv.SecretAPIKeyName,
+			AuthHeader: "X-API-KEY",
 		},
 		{
-			Name:        "tabular",
-			BaseURL:     tabBase,
-			MountPrefix: "/tabular",
+			Name:    "tabular",
+			BaseURL: tabBase,
 		},
 	}
 

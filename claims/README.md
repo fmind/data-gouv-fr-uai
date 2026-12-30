@@ -8,9 +8,9 @@ See [CONTEXT.md](CONTEXT.md) for background context and agreed assumptions.
 
 ## Modules
 
-| Module                                         | Summary                                                                                                       | Total | Implemented | Todo | Skipped | Broken |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----: | ----------: | ---: | ------: | -----: |
-| [data.gouv.fr UAI Six-Surface Pilot](pilot.md) | End-to-end black-box verification of all six UAI surfaces on github.com/fmind/data-gouv-fr-uai using uaitest. |     5 |           5 |    0 |       0 |      0 |
+| Module                                             | Summary                                                                                                             | Total | Implemented | Todo | Skipped | Broken |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----: | ----------: | ---: | ------: | -----: |
+| [data.gouv.fr UAI Multi-Surface Adapter](pilot.md) | End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-gouv-fr-uai using surfaces/uaitest. |     5 |           5 |    0 |       0 |      0 |
 
 ## Tags
 
@@ -20,7 +20,6 @@ See [CONTEXT.md](CONTEXT.md) for background context and agreed assumptions.
 | `http`     |     1 |           1 |    0 |       0 |      0 |
 | `mcp`      |     1 |           1 |    0 |       0 |      0 |
 | `prompts`  |     1 |           1 |    0 |       0 |      0 |
-| `proxy`    |     1 |           1 |    0 |       0 |      0 |
 | `sdk`      |     1 |           1 |    0 |       0 |      0 |
 | `security` |     3 |           3 |    0 |       0 |      0 |
 | `skills`   |     1 |           1 |    0 |       0 |      0 |
