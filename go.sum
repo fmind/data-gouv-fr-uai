@@ -1,5 +1,5 @@
-github.com/fmind/go-claims v0.11.0 h1:GKeyXb8h1lbz0W9llcWYA91tCkPogrwmMPMe0kk8aN4=
-github.com/fmind/go-claims v0.11.0/go.mod h1:VG7UH2XfwP+hvmrBN4vG7hMrLwV4yAczI9OoTcIiqdY=
+github.com/fmind/go-claims v0.11.2 h1:CAVK6UKzXeftU5FOzLyOc07PybI949Pl2ZjTIYxhTRY=
+github.com/fmind/go-claims v0.11.2/go.mod h1:VG7UH2XfwP+hvmrBN4vG7hMrLwV4yAczI9OoTcIiqdY=
 github.com/fmind/uai v0.3.0 h1:2W8NLbyIebzJfJjfg4Gbif0e8uZh5u1yPcMS8vTAzuo=
 github.com/fmind/uai v0.3.0/go.mod h1:IqVIZ1HaexK9fZ8WL5yq/LqDZDXwQMkh3jJfShe+z7g=
 github.com/fmind/uai/surfaces v0.3.0 h1:2ZHjLpwp3G6l3P4l+Ym9CqZMogY+w1yZpKnaNrEzBAs=

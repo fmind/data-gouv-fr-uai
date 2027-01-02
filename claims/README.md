@@ -1,6 +1,6 @@
 # Claims
 
-Executable `go-claims` verification suite proving all UAI v0.2 surfaces end-to-end on `github.com/fmind/data-gouv-fr-uai`: pure Go SDK isolation, compiled CLI binary, live stateless MCP (`2026-07-28` and `2025-11-25` in \`stat... \[truncated\]
+Executable `go-claims` verification suite proving all UAI v0.2 surfaces end-to-end on `github.com/fmind/data-gouv-fr-uai`.
 
 See [CONTEXT.md](CONTEXT.md) for background context and agreed assumptions.
 

@@ -3,7 +3,7 @@ module github.com/fmind/data-gouv-fr-uai
 go 1.27
 
 require (
-	github.com/fmind/go-claims v0.11.0
+	github.com/fmind/go-claims v0.11.2
 	github.com/fmind/uai v0.3.0
 	github.com/fmind/uai/surfaces v0.3.0
 )
