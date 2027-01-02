@@ -48,17 +48,17 @@ data-gouv-fr api agent --listen 127.0.0.1:8080 --mount-mcp
 ## Development
 
 ```bash
-mise run install   # Download Go modules and install Lefthook hooks
-mise run format    # Format Go, Markdown, JSON, YAML, and TOML files
-mise run all       # Run static checks, -race tests, claims drift check, coverage, and build
-mise run claims    # Regenerate living specs under claims/
+mise run install    # Download Go modules and install Lefthook hooks
+mise run format     # Format Go, Markdown, JSON, YAML, and TOML files
+mise run all        # Run static checks, -race tests with coverage, and build
+mise run manifests  # Regenerate plugin.json and mcp.json deterministically
 ```
 
 ## AI Agents
 
 - **Skill and plugin**: Run `data-gouv-fr skill show`, install via `gh skill install fmind/data-gouv-fr-uai data-gouv-fr`, or load [plugin.json](plugin.json) ([mcp.json](mcp.json)).
 - **Machine surfaces**: Use `data-gouv-fr schema` for JSON Schema 2020-12, `data-gouv-fr mcp stdio` for MCP, or `data-gouv-fr api agent` for OpenAPI 3.1.0 and `/llms.txt`.
-- **SDK and specs**: Read `go doc github.com/fmind/data-gouv-fr-uai` ([pkg.go.dev](https://pkg.go.dev/github.com/fmind/data-gouv-fr-uai)), [claims/README.md](claims/README.md) (`claims/json/`), and contributor [AGENTS.md](AGENTS.md).
+- **SDK and contributor rules**: Read `go doc github.com/fmind/data-gouv-fr-uai` ([pkg.go.dev](https://pkg.go.dev/github.com/fmind/data-gouv-fr-uai)) and [AGENTS.md](AGENTS.md).
 
 ## Security
 

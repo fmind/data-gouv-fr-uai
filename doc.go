@@ -20,6 +20,7 @@
 //
 // Construct a client with [NewClient], then call [Client.SearchDatasets],
 // [Client.GetDataset], [Client.QueryTabular], or [Client.DownloadResource].
-// Use [SkillFS] and [PromptFS] to embed or project the canonical skill under
-// skills/data-gouv-fr/ and prompt templates under prompts/.
+// [Version] is the single source of truth for the SDK User-Agent, CLI version,
+// and plugin manifests. Use [SkillFS] and [PromptFS] to embed or project the
+// canonical skill under skills/data-gouv-fr/ and prompt templates under prompts/.
 package datagouv

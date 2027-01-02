@@ -25,4 +25,4 @@ Audit the data.gouv.fr dataset `{{.dataset_id}}` with primary focus on `{{.focus
 
 1. Call `datasets.get` with `id={{.dataset_id}}` and verify `organization`, `last_modified`, and `resource_count`.
 2. Identify the latest CSV or Parquet resource and sample 5 rows via `tabular.query`.
-3. Report freshness gaps, missing columns, and whether the dataset is safe for automated Brain Framework loops.
+3. Report freshness gaps, missing columns, and whether the dataset is safe for automated data pipelines.

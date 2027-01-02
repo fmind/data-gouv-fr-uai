@@ -47,22 +47,7 @@ jobs:
       - name: Verify manifest version parity
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          want="${TAG#v}"
-          python3 - "$want" <<'PY'
-          import json, sys
-          want = sys.argv[1]
-          with open("plugin.json", encoding="utf-8") as fh:
-              data = json.load(fh)
-          got = data.get("version")
-          if got != want:
-              raise SystemExit(f"plugin.json: version {got!r} != tag {want!r}")
-          with open("mcp.json", encoding="utf-8") as fh:
-              mcp = json.load(fh)
-          if "data-gouv-fr" not in mcp.get("mcpServers", {}):
-              raise SystemExit("mcp.json missing mcpServers.data-gouv-fr")
-          PY
+        run: go run ./cmd/data-gouv-fr manifest check --dir . --expect-version "${TAG#v}"
       - name: Upload draft release artifacts
         env:
           GITHUB_TOKEN: ${{ github.token }}

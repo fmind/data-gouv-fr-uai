@@ -4,9 +4,7 @@
   "lineWidth": 120,
   "excludes": [
     "**/*-lock.json",
-    ".mise/locks/**",
-    "claims/**",
-    "!claims/CONTEXT.md"
+    ".mise/locks/**"
   ],
   "markdown": {
     "textWrap": "never"

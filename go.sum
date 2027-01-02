@@ -1,9 +1,9 @@
 github.com/fmind/go-claims v0.11.2 h1:CAVK6UKzXeftU5FOzLyOc07PybI949Pl2ZjTIYxhTRY=
 github.com/fmind/go-claims v0.11.2/go.mod h1:VG7UH2XfwP+hvmrBN4vG7hMrLwV4yAczI9OoTcIiqdY=
-github.com/fmind/uai v0.3.0 h1:2W8NLbyIebzJfJjfg4Gbif0e8uZh5u1yPcMS8vTAzuo=
-github.com/fmind/uai v0.3.0/go.mod h1:IqVIZ1HaexK9fZ8WL5yq/LqDZDXwQMkh3jJfShe+z7g=
-github.com/fmind/uai/surfaces v0.3.0 h1:2ZHjLpwp3G6l3P4l+Ym9CqZMogY+w1yZpKnaNrEzBAs=
-github.com/fmind/uai/surfaces v0.3.0/go.mod h1:DIYkqHxKpphDtrong2rtyu4M/SKm4B84iYLQNlfXm34=
+github.com/fmind/uai v0.4.0 h1:ktiW1BuC7hhNpOrvElYZafUQwJBBdKY1E+KtACCgPeU=
+github.com/fmind/uai v0.4.0/go.mod h1:IqVIZ1HaexK9fZ8WL5yq/LqDZDXwQMkh3jJfShe+z7g=
+github.com/fmind/uai/surfaces v0.4.0 h1:wbLs+sHsUULKzN+D5h9bD7h10zqgG39rOGWBOAHtpBE=
+github.com/fmind/uai/surfaces v0.4.0/go.mod h1:zskyZDd8BPUwA/Ln2akIuYlmO4+kj/z0w7LoKol6PTo=
 github.com/golang-jwt/jwt/v5 v5.4.0 h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=
 github.com/golang-jwt/jwt/v5 v5.4.0/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=
@@ -12,8 +12,8 @@ github.com/google/jsonschema-go v0.4.4 h1:k03Le9wYXSzMRJZB4BoxSAKSj74rfP6iSLQpxA
 github.com/google/jsonschema-go v0.4.4/go.mod h1:r5quNTdLOYEz95Ru18zA0ydNbBuYoo9tgaYcxEYhJVE=
 github.com/modelcontextprotocol/go-sdk v1.9.1 h1:rNIV7/c0NLIZpknHmxmdQsl8APoJOUpH/L+vf0NChvI=
 github.com/modelcontextprotocol/go-sdk v1.9.1/go.mod h1:dL7u98E/zjJTGzEq+j30jQ8K2k1mb6LeAH4inEcSGts=
-github.com/segmentio/asm v1.2.1 h1:DTNbBqs57ioxAD4PrArqftgypG4/qNpXoJx8TVXxPR0=
-github.com/segmentio/asm v1.2.1/go.mod h1:BqMnlJP91P8d+4ibuonYZw9mfnzI9HfxselHZr5aAcs=
+github.com/segmentio/asm v1.1.3 h1:WM03sfUOENvvKexOLp+pCqgb/WDjsi7EK8gIsICtzhc=
+github.com/segmentio/asm v1.1.3/go.mod h1:Ld3L4ZXGNcSLRg4JBsZ3//1+f/TjYl0Mzen/DQy1EJg=
 github.com/segmentio/encoding v0.5.4 h1:OW1VRern8Nw6ITAtwSZ7Idrl3MXCFwXHPgqESYfvNt0=
 github.com/segmentio/encoding v0.5.4/go.mod h1:HS1ZKa3kSN32ZHVZ7ZLPLXWvOVIiZtyJnO1gPH1sKt0=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
