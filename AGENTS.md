@@ -34,3 +34,8 @@ It serves as the reference adapter for Universal Agent Interface (`github.com/fm
 ## Gotchas
 
 - **Displayed resource cap**: Dataset responses cap listed resources at 10, while `resources list` and `resources download` read the full upstream payload.
+
+## Upstream API
+
+- **Catalog API v1 OpenAPI (Swagger)**: `https://www.data.gouv.fr/api/1/swagger.json` ([API reference](https://doc.data.gouv.fr/api/reference/))
+- **Tabular API docs & per-resource Swagger**: [Tabular API docs](https://tabular-api.data.gouv.fr/api/doc) and `https://tabular-api.data.gouv.fr/api/resources/{resource_id}/swagger/`
