@@ -1,6 +1,3 @@
-// Package datagouv provides a pure, zero-transport-bloat Go SDK for France's
-// open-data platform (www.data.gouv.fr Catalog API v1 and tabular-api.data.gouv.fr),
-// plus embedded Agent Skill and Prompt assets projected via UAI.
 package datagouv
 
 import "embed"

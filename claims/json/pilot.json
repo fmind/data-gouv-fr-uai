@@ -194,7 +194,7 @@
     "total": 5
   },
   "description": "End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-gouv-fr-uai using surfaces/uaitest.",
-  "schema_version": 2,
+  "schema_version": 5,
   "slug": "pilot",
   "title": "data.gouv.fr UAI Multi-Surface Adapter"
 }

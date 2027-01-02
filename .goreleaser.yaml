@@ -4,7 +4,11 @@ version: 2
 project_name: data-gouv-fr
 before:
   hooks:
-    - sh -c 'set -e; rm -rf tmp/completions; mkdir -p tmp/completions; for sh in bash zsh fish; do go run ./cmd/data-gouv-fr completion "$sh" > "tmp/completions/data-gouv-fr.$sh"; done'
+    - rm -rf tmp/completions
+    - mkdir -p tmp/completions
+    - sh -c 'go run ./cmd/data-gouv-fr completion bash > tmp/completions/data-gouv-fr.bash'
+    - sh -c 'go run ./cmd/data-gouv-fr completion zsh > tmp/completions/data-gouv-fr.zsh'
+    - sh -c 'go run ./cmd/data-gouv-fr completion fish > tmp/completions/data-gouv-fr.fish'
 builds:
   - main: ./cmd/data-gouv-fr
     binary: data-gouv-fr
@@ -68,7 +72,7 @@ nfpms:
       - rpm
     maintainer: "Médéric Hurier (Fmind) <github@fmind.dev>"
     homepage: "https://github.com/fmind/data-gouv-fr-uai"
-    description: "Universal Agentic Interface for France's data.gouv.fr open-data platform"
+    description: "Universal Agent Interface for France's data.gouv.fr open-data platform"
     license: MIT
     mtime: "{{ .CommitDate }}"
     contents:
@@ -113,5 +117,6 @@ changelog:
       - "^style:"
       - "^test:"
 release:
+  draft: true
   prerelease: auto
   replace_existing_draft: true

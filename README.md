@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/fmind/data-gouv-fr-uai/actions/workflows/ci.yml/badge.svg)](https://github.com/fmind/data-gouv-fr-uai/actions/workflows/ci.yml) [![Go Reference](https://pkg.go.dev/badge/github.com/fmind/data-gouv-fr-uai.svg)](https://pkg.go.dev/github.com/fmind/data-gouv-fr-uai) [![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go)](https://go.dev/) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**`github.com/fmind/data-gouv-fr-uai`** is a **Universal Agentic Interface ([UAI](https://github.com/fmind/uai))** repository wrapping France's official open-data platform (`www.data.gouv.fr` Catalog API v1 + `tabular-api.data.gouv.fr` + confined resource downloads) once and projecting every surface from one static binary:
+**`github.com/fmind/data-gouv-fr-uai`** is a **Universal Agent Interface ([UAI](https://github.com/fmind/uai))** repository wrapping France's official open-data platform (`www.data.gouv.fr` Catalog API v1 + `tabular-api.data.gouv.fr` + confined resource downloads) once and projecting every surface from one static binary:
 
 - **Pure Go SDK**: Root package `datagouv` imports only `github.com/fmind/uai` (2 direct runtime dependencies) with zero CLI, MCP, or HTTP server dependencies.
 - **Agent-First CLI**: `data-gouv-fr datasets search`, `datasets get`, `tabular query`, `resources download`, `schema`, `manifest`, `skill`, `prompt`, `completion`.
@@ -53,6 +53,16 @@ mise run format    # Format Go, Markdown, JSON, YAML, and TOML files
 mise run all       # Run static checks, -race tests, claims drift check, coverage, and build
 mise run claims    # Regenerate living specs under claims/
 ```
+
+## AI Agents
+
+- **Skill and plugin**: Run `data-gouv-fr skill show`, install via `gh skill install fmind/data-gouv-fr-uai data-gouv-fr`, or load [plugin.json](plugin.json) ([mcp.json](mcp.json)).
+- **Machine surfaces**: Use `data-gouv-fr schema` for JSON Schema 2020-12, `data-gouv-fr mcp stdio` for MCP, or `data-gouv-fr api agent` for OpenAPI 3.1.0 and `/llms.txt`.
+- **SDK and specs**: Read `go doc github.com/fmind/data-gouv-fr-uai` ([pkg.go.dev](https://pkg.go.dev/github.com/fmind/data-gouv-fr-uai)), [claims/README.md](claims/README.md) (`claims/json/`), and contributor [AGENTS.md](AGENTS.md).
+
+## Security
+
+Report vulnerabilities via the [security policy](https://github.com/fmind/data-gouv-fr-uai/security/policy).
 
 ## License
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`github.com/fmind/data-gouv-fr-uai` is the reference Universal Agentic Interface (UAI) repository for France's `data.gouv.fr` Catalog API v1, Tabular API, and confined resource downloads.
+`github.com/fmind/data-gouv-fr-uai` is the reference Universal Agent Interface (UAI) repository for France's `data.gouv.fr` Catalog API v1, Tabular API, and confined resource downloads.
 
 It models domain logic once in a pure Go SDK and projects CLI, stateless MCP, curated HTTP (`api-agent`), Skills, Prompts, and Agent Plugins from one static binary, leaving shared transport hardening to `github.com/fmind/uai`.
 

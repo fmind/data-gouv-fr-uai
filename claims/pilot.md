@@ -8,13 +8,13 @@ End-to-end black-box verification of UAI v0.2 surfaces on github.com/fmind/data-
 
 ## Overview
 
-| Status        | ID                                                                                                                                                                | Title                                                                                                                            | Source                                          |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| [implemented] | [PILOT-BUNDLES-AND-MANIFESTS](#pilot-bundles-and-manifests-embedded-skill-prompt-catalog-loop-asset-and-generated-pluginjsonmcpjson-have-zero-drift)              | Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift                                   | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-CLI-SURFACE](#pilot-cli-surface-compiled-binary-and-runner-expose-json-cli---fields-kv-filters-schema-manifest-check-dry-run-downloads-and-semantic-exits) | Compiled binary and runner expose JSON CLI, --fields, k=v filters, schema, manifest check, dry-run downloads, and semantic exits | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-HTTP-API](#pilot-http-api-curated-http-api-agent-serves-openapi-310-discovery-typed-endpoints-and-isolates-catalog-credentials-from-tabular)               | Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular            | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-MCP-SURFACE](#pilot-mcp-surface-live-mcp-client-negotiates-2026-07-28-and-2025-11-25-across-stateless-json-and-streamable-sse-modes)                       | Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes                              | [`claim_pilot_test.go`](../claim_pilot_test.go) |
-| [implemented] | [PILOT-PURE-SDK](#pilot-pure-sdk-pure-go-sdk-isolates-catalog-credentials-from-tabular-confines-downloads-to-0600-osroot-and-compiles-zero-transport-bloat)       | Pure Go SDK isolates Catalog credentials from Tabular, confines downloads to 0600 os.Root, and compiles zero transport bloat     | [`claim_pilot_test.go`](../claim_pilot_test.go) |
+| Status | ID | Title | Source |
+| --- | --- | --- | --- |
+| [implemented] | [PILOT-BUNDLES-AND-MANIFESTS](#pilot-bundles-and-manifests-embedded-skill-prompt-catalog-loop-asset-and-generated-pluginjsonmcpjson-have-zero-drift) | Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift | [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotSkillsPromptsAndManifestZeroDrift`) |
+| [implemented] | [PILOT-CLI-SURFACE](#pilot-cli-surface-compiled-binary-and-runner-expose-json-cli---fields-kv-filters-schema-manifest-check-dry-run-downloads-and-semantic-exits) | Compiled binary and runner expose JSON CLI, --fields, k=v filters, schema, manifest check, dry-run downloads, and semantic exits | [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotCLISurfaceAndBinary`) |
+| [implemented] | [PILOT-HTTP-API](#pilot-http-api-curated-http-api-agent-serves-openapi-310-discovery-typed-endpoints-and-isolates-catalog-credentials-from-tabular) | Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular | [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotCuratedHTTPAPI`) |
+| [implemented] | [PILOT-MCP-SURFACE](#pilot-mcp-surface-live-mcp-client-negotiates-2026-07-28-and-2025-11-25-across-stateless-json-and-streamable-sse-modes) | Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes | [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotMCPRealClientConformance`) |
+| [implemented] | [PILOT-PURE-SDK](#pilot-pure-sdk-pure-go-sdk-isolates-catalog-credentials-from-tabular-confines-downloads-to-0600-osroot-and-compiles-zero-transport-bloat) | Pure Go SDK isolates Catalog credentials from Tabular, confines downloads to 0600 os.Root, and compiles zero transport bloat | [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotPureGoSDKIsolation`) |
 
 ## PILOT-BUNDLES-AND-MANIFESTS: Embedded skill, prompt catalog, loop asset, and generated plugin.json/mcp.json have zero drift
 
@@ -24,7 +24,11 @@ Records:
 
 - `manifests_zero_drift`: `["plugin.json","mcp.json"]`
 
-Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `prompts` `security` `skills`
+Metadata:
+
+- Status: [implemented]
+- Source: [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotSkillsPromptsAndManifestZeroDrift`)
+- Tags: `prompts` `security` `skills`
 
 ## PILOT-CLI-SURFACE: Compiled binary and runner expose JSON CLI, --fields, k=v filters, schema, manifest check, dry-run downloads, and semantic exits
 
@@ -39,7 +43,11 @@ Records:
 
 - `compiled_binary_verified`: `true`
 
-Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `cli`
+Metadata:
+
+- Status: [implemented]
+- Source: [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotCLISurfaceAndBinary`)
+- Tags: `cli`
 
 ## PILOT-HTTP-API: Curated HTTP api-agent serves OpenAPI 3.1.0 discovery, typed endpoints, and isolates Catalog credentials from Tabular
 
@@ -53,7 +61,11 @@ Records:
 
 - `agent_http_verified`: `true`
 
-Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `http` `security`
+Metadata:
+
+- Status: [implemented]
+- Source: [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotCuratedHTTPAPI`)
+- Tags: `http` `security`
 
 ## PILOT-MCP-SURFACE: Live MCP client negotiates 2026-07-28 and 2025-11-25 across stateless-json and streamable-sse modes
 
@@ -63,7 +75,11 @@ Records:
 
 - `mcp_matrix_verified`: `["stateless-json@2026-07-28","stateless-json@2025-11-25","streamable-sse@2026-07-28","streamable-sse@2025-11-25"]`
 
-Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `mcp`
+Metadata:
+
+- Status: [implemented]
+- Source: [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotMCPRealClientConformance`)
+- Tags: `mcp`
 
 ## PILOT-PURE-SDK: Pure Go SDK isolates Catalog credentials from Tabular, confines downloads to 0600 os.Root, and compiles zero transport bloat
 
@@ -78,4 +94,8 @@ Records:
 
 - `pure_sdk_isolated`: `true`
 
-Status: [implemented] | Source: [`claim_pilot_test.go`](../claim_pilot_test.go) | Tags: `sdk` `security`
+Metadata:
+
+- Status: [implemented]
+- Source: [`claim_pilot_test.go`](../claim_pilot_test.go) (`TestPilotPureGoSDKIsolation`)
+- Tags: `sdk` `security`

@@ -3,7 +3,7 @@
   "name": "data-gouv-fr",
   "displayName": "data.gouv.fr UAI",
   "version": "0.1.0",
-  "description": "Universal Agentic Interface for France's data.gouv.fr open-data platform",
+  "description": "Universal Agent Interface for France's data.gouv.fr open-data platform",
   "author": {
     "name": "Médéric Hurier (Fmind)",
     "email": "github@fmind.dev"

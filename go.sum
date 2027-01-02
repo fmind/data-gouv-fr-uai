@@ -1,9 +1,9 @@
-github.com/fmind/go-claims v0.7.0 h1:O8KFo09dXD9RjKaiabaqrbvfCWaW80Sva7s9WeokLF4=
-github.com/fmind/go-claims v0.7.0/go.mod h1:Ywzx+/i2M1K8IMyYevUszG9tGVPmkalEKuY6f+bwa2E=
-github.com/fmind/uai v0.2.0 h1:dTkBWVneLF+c11SADAI0UYtOid/DotbT91YX2GgMGuo=
-github.com/fmind/uai v0.2.0/go.mod h1:cY9UDr3nMN8D8eZZzjWTBH4cQf+V6sJheCfVpSdCQBk=
-github.com/fmind/uai/surfaces v0.2.0 h1:ZihnWbWitN0Z+o7qEBM3ybuvHbBscg+0V7+243uY4vw=
-github.com/fmind/uai/surfaces v0.2.0/go.mod h1:BBRFihApPFgJeP8Xq2DoOyTHtWVoUSri7om73pJjiFw=
+github.com/fmind/go-claims v0.11.0 h1:GKeyXb8h1lbz0W9llcWYA91tCkPogrwmMPMe0kk8aN4=
+github.com/fmind/go-claims v0.11.0/go.mod h1:VG7UH2XfwP+hvmrBN4vG7hMrLwV4yAczI9OoTcIiqdY=
+github.com/fmind/uai v0.3.0 h1:2W8NLbyIebzJfJjfg4Gbif0e8uZh5u1yPcMS8vTAzuo=
+github.com/fmind/uai v0.3.0/go.mod h1:IqVIZ1HaexK9fZ8WL5yq/LqDZDXwQMkh3jJfShe+z7g=
+github.com/fmind/uai/surfaces v0.3.0 h1:2ZHjLpwp3G6l3P4l+Ym9CqZMogY+w1yZpKnaNrEzBAs=
+github.com/fmind/uai/surfaces v0.3.0/go.mod h1:DIYkqHxKpphDtrong2rtyu4M/SKm4B84iYLQNlfXm34=
 github.com/golang-jwt/jwt/v5 v5.4.0 h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=
 github.com/golang-jwt/jwt/v5 v5.4.0/go.mod h1:fxCRLWMO43lRc8nhHWY6LGqRcf+1gQWArsqaEUEa5bE=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=

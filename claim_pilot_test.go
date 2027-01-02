@@ -38,8 +38,8 @@ type fakeDataGouv struct {
 	secResolver   *secrets.Resolver
 }
 
-func newFakeDataGouv(t *testing.T) *fakeDataGouv {
-	t.Helper()
+func newFakeDataGouv(tb testing.TB) *fakeDataGouv {
+	tb.Helper()
 	f := &fakeDataGouv{}
 
 	f.catalog = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +58,7 @@ func newFakeDataGouv(t *testing.T) *fakeDataGouv {
 			_, _ = w.Write([]byte(`{"message":"not found"}`))
 		}
 	}))
-	t.Cleanup(f.catalog.Close)
+	tb.Cleanup(f.catalog.Close)
 
 	f.tabular = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.sawTabularKey = r.Header.Get("X-Api-Key")
@@ -70,11 +70,11 @@ func newFakeDataGouv(t *testing.T) *fakeDataGouv {
 		w.WriteHeader(http.StatusNotFound)
 		_, _ = w.Write([]byte(`{"message":"resource not found"}`))
 	}))
-	t.Cleanup(f.tabular.Close)
+	tb.Cleanup(f.tabular.Close)
 
-	secDir := t.TempDir()
+	secDir := tb.TempDir()
 	if err := os.WriteFile(filepath.Join(secDir, datagouv.SecretAPIKeyName), []byte("dg-secret-key\n"), 0o600); err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	f.secResolver = &secrets.Resolver{
 		SecretsDir: secDir,
@@ -83,8 +83,8 @@ func newFakeDataGouv(t *testing.T) *fakeDataGouv {
 	return f
 }
 
-func (f *fakeDataGouv) app(t *testing.T, dlDir string) *uai.App {
-	t.Helper()
+func (f *fakeDataGouv) app(tb testing.TB, dlDir string) *uai.App {
+	tb.Helper()
 	a, err := app.New(app.Options{
 		Version:     "0.1.0-pilot",
 		DownloadDir: dlDir,
@@ -97,7 +97,7 @@ func (f *fakeDataGouv) app(t *testing.T, dlDir string) *uai.App {
 		},
 	})
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	return a
 }
@@ -111,7 +111,7 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 		Description: "Verifies SearchDatasets, GetDataset, QueryTabular (zero X-API-KEY leakage), DownloadResource (0600 + SHA-256 receipt), and uaitest.VerifyPureSDKIsolation.",
 		Tags:        []string{"sdk", "security"},
 	}, func(c *claims.C) {
-		env := newFakeDataGouv(t)
+		env := newFakeDataGouv(c)
 		client, err := datagouv.NewClient(datagouv.Options{
 			CatalogBaseURL:    env.catalog.URL + "/api/1",
 			TabularBaseURL:    env.tabular.URL + "/api",
@@ -124,15 +124,15 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 		}
 
 		c.Step("Query Catalog and Tabular verifying X-API-KEY stays strictly on Catalog", func() {
-			page, err := client.SearchDatasets(t.Context(), datagouv.SearchDatasetsInput{Query: "dvf", PageSize: 10})
+			page, err := client.SearchDatasets(c.Context(), datagouv.SearchDatasetsInput{Query: "dvf", PageSize: 10})
 			if err != nil || len(page.Items) != 1 || page.Items[0].Organization != "DGFiP" || env.sawCatalogKey != "dg-secret-key" {
 				c.Fatalf("SearchDatasets failed: page=%+v key=%q err=%v", page, env.sawCatalogKey, err)
 			}
-			ds, err := client.GetDataset(t.Context(), datagouv.GetDatasetInput{ID: "dvf-2026"})
+			ds, err := client.GetDataset(c.Context(), datagouv.GetDatasetInput{ID: "dvf-2026"})
 			if err != nil || ds.ID != "dvf-2026" || len(ds.Resources) != 1 || ds.Resources[0].Format != "csv" {
 				c.Fatalf("GetDataset failed: ds=%+v err=%v", ds, err)
 			}
-			tab, err := client.QueryTabular(t.Context(), datagouv.QueryTabularInput{
+			tab, err := client.QueryTabular(c.Context(), datagouv.QueryTabularInput{
 				ResourceID: "11111111-1111-1111-1111-111111111111",
 				Filters:    map[string]string{"code_commune": "75056"},
 			})
@@ -142,8 +142,8 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 		})
 
 		c.Step("Download resource into confined os.Root with 0600 mode and verify pure SDK dependency isolation", func() {
-			dlDir := t.TempDir()
-			rec, err := client.DownloadResource(t.Context(), dlDir, datagouv.DownloadResourceInput{
+			dlDir := c.TempDir()
+			rec, err := client.DownloadResource(c.Context(), dlDir, datagouv.DownloadResourceInput{
 				DatasetID:  "dvf-2026",
 				ResourceID: "res-csv-1",
 				Output:     "exports/dvf.csv",
@@ -155,7 +155,7 @@ func TestPilotPureGoSDKIsolation(t *testing.T) {
 			if err != nil || (runtime.GOOS != "windows" && info.Mode().Perm() != 0o600) {
 				c.Fatalf("expected 0600 file permissions, got %o err=%v", info.Mode().Perm(), err)
 			}
-			depCount := uaitest.VerifyPureSDKIsolation(t, ".")
+			depCount := uaitest.VerifyPureSDKIsolation(c, ".")
 			if depCount <= 0 {
 				c.Fatalf("expected non-empty pure SDK dependency list, got %d", depCount)
 			}
@@ -173,20 +173,20 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 		Description: "Verifies root domain verbs, compact projected JSON, repeatable k=v filters, schema introspection, dry-run download preview, built-in manifest check, skill/prompt checks, and compiled binary execution.",
 		Tags:        []string{"cli"},
 	}, func(c *claims.C) {
-		env := newFakeDataGouv(t)
-		dlDir := t.TempDir()
-		a := env.app(t, dlDir)
-		cfgDir := t.TempDir()
+		env := newFakeDataGouv(c)
+		dlDir := c.TempDir()
+		a := env.app(c, dlDir)
+		cfgDir := c.TempDir()
 
 		c.Step("Execute domain commands, uaitest.VerifyCLI, --fields projection, k=v --filters, dry-run download, and semantic exit 5", func() {
-			uaitest.VerifyCLI(t, a, uaitest.CLIOptions{
+			uaitest.VerifyCLI(c, a, uaitest.CLIOptions{
 				SampleArgs:       []string{"datasets", "search", "--q", "dvf", "--fields", "title"},
 				ExpectOutputText: "Demandes de valeurs foncieres",
 				SchemaOpID:       "datasets.search",
 			})
 
 			var out, errBuf bytes.Buffer
-			code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "search", "--q", "dvf", "--fields", "title"}, cli.IO{
+			code := surfaces.Execute(c.Context(), a, []string{"data-gouv-fr", "datasets", "search", "--q", "dvf", "--fields", "title"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"title":"Demandes de valeurs foncieres"`) || strings.Contains(out.String(), `"organization"`) {
@@ -195,7 +195,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=75056"}, cli.IO{
+			code = surfaces.Execute(c.Context(), a, []string{"data-gouv-fr", "tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=75056"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"commune":"Paris"`) {
@@ -204,7 +204,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"}, cli.IO{
+			code = surfaces.Execute(c.Context(), a, []string{"data-gouv-fr", "resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitOK || !strings.Contains(out.String(), `"dry_run":true`) {
@@ -213,7 +213,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 
 			out.Reset()
 			errBuf.Reset()
-			code = surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "datasets", "get", "--id", "missing-ds"}, cli.IO{
+			code = surfaces.Execute(c.Context(), a, []string{"data-gouv-fr", "datasets", "get", "--id", "missing-ds"}, cli.IO{
 				Stdout: &out, Stderr: &errBuf, ConfigDir: cfgDir,
 			})
 			if code != uai.ExitNotFound {
@@ -226,8 +226,8 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 			if runtime.GOOS == "windows" {
 				binName += ".exe"
 			}
-			binPath := filepath.Join(t.TempDir(), binName)
-			buildCmd := exec.CommandContext(t.Context(), "go", "build", "-o", binPath, "./cmd/data-gouv-fr")
+			binPath := filepath.Join(c.TempDir(), binName)
+			buildCmd := exec.CommandContext(c.Context(), "go", "build", "-o", binPath, "./cmd/data-gouv-fr")
 			if out, err := buildCmd.CombinedOutput(); err != nil {
 				c.Fatalf("go build binary failed: %v\n%s", err, out)
 			}
@@ -237,7 +237,7 @@ func TestPilotCLISurfaceAndBinary(t *testing.T) {
 				{"prompt", "render", "dataset-audit", "--arg", "dataset_id=dvf-2026", "--raw"},
 				{"completion", "bash"},
 			} {
-				out, err := exec.CommandContext(t.Context(), binPath, args...).CombinedOutput()
+				out, err := exec.CommandContext(c.Context(), binPath, args...).CombinedOutput()
 				if err != nil || len(out) == 0 {
 					c.Fatalf("binary %v failed: %v\n%s", args, err, out)
 				}
@@ -256,8 +256,8 @@ func TestPilotMCPRealClientConformance(t *testing.T) {
 		Description: "Uses uaitest.VerifyMCPMatrix to verify live sdkmcp.Client tool calls, skill:// resources, and dataset-audit prompts under short WriteTimeout.",
 		Tags:        []string{"mcp"},
 	}, func(c *claims.C) {
-		env := newFakeDataGouv(t)
-		uaitest.VerifyMCPMatrix(t, env.app(t, t.TempDir()), uaitest.MCPMatrixOptions{
+		env := newFakeDataGouv(c)
+		uaitest.VerifyMCPMatrix(c, env.app(c, c.TempDir()), uaitest.MCPMatrixOptions{
 			PublicURL:        "https://data-gouv-fr.example.com",
 			ToolName:         "data_gouv_fr_datasets_search",
 			ToolArgs:         map[string]any{"q": "dvf", "fields": []string{"title"}},
@@ -279,13 +279,13 @@ func TestPilotCuratedHTTPAPI(t *testing.T) {
 		Description: "Uses uaitest.VerifyAgentHTTP to verify OpenAPI 3.1.0, RFC 9457, .well-known discovery, typed endpoints, and origin credential isolation.",
 		Tags:        []string{"http", "security"},
 	}, func(c *claims.C) {
-		env := newFakeDataGouv(t)
-		a := env.app(t, t.TempDir())
+		env := newFakeDataGouv(c)
+		a := env.app(c, c.TempDir())
 
 		c.Step("Verify api-agent discovery stack, typed endpoints, and Catalog vs Tabular secret isolation", func() {
 			env.sawCatalogKey = ""
 			env.sawTabularKey = ""
-			uaitest.VerifyAgentHTTP(t, a, uaitest.AgentHTTPOptions{
+			uaitest.VerifyAgentHTTP(c, a, uaitest.AgentHTTPOptions{
 				PublicURL:   "https://data-gouv-fr.example.com",
 				OpSchemaID:  "datasets.search",
 				RejectPath:  "/v1/datasets?q=dvf",
@@ -335,11 +335,11 @@ func TestPilotSkillsPromptsAndManifestZeroDrift(t *testing.T) {
 			c.Fatalf("prompt.Check failed: %v", err)
 		}
 
-		uaitest.VerifyManifests(t, a, ".", uaitest.ManifestOptions{})
+		uaitest.VerifyManifests(c, a, ".", uaitest.ManifestOptions{})
 
 		var out, errBuf bytes.Buffer
-		if code := surfaces.Execute(t.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, cli.IO{
-			Stdout: &out, Stderr: &errBuf, ConfigDir: t.TempDir(),
+		if code := surfaces.Execute(c.Context(), a, []string{"data-gouv-fr", "manifest", "check", "--dir", "."}, cli.IO{
+			Stdout: &out, Stderr: &errBuf, ConfigDir: c.TempDir(),
 		}); code != uai.ExitOK {
 			c.Fatalf("built-in manifest check failed: code=%d out=%s err=%s", code, out.String(), errBuf.String())
 		}

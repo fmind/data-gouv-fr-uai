@@ -45,7 +45,7 @@ func New(opts Options) (*uai.App, error) {
 		tabBase = datagouv.TabularBaseURL
 	}
 
-	a := uai.NewApp("data-gouv-fr", ver, "Universal Agentic Interface for France's data.gouv.fr open-data platform")
+	a := uai.NewApp("data-gouv-fr", ver, "Universal Agent Interface for France's data.gouv.fr open-data platform")
 	a.Title = "data.gouv.fr UAI"
 	a.Homepage = "https://github.com/fmind/data-gouv-fr-uai"
 	a.Repository = "https://github.com/fmind/data-gouv-fr-uai"
