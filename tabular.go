@@ -120,7 +120,7 @@ func normalizeTabularProfile(rid string, resp tabularProfileWire) TabularProfile
 // QueryTabularInput queries structured rows from a tabular resource.
 type QueryTabularInput struct {
 	ResourceID string            `json:"resource_id" jsonschema:"Tabular resource UUID or ID" uai:"minlen=4;maxlen=128;pattern=^[A-Za-z0-9][A-Za-z0-9._-]{3,127}$"`
-	Filters    map[string]string `json:"filters,omitempty" jsonschema:"Optional exact column filter pairs"`
+	Filters    map[string]string `json:"filters,omitempty" jsonschema:"Optional Tabular API filter or sort query pairs (for example col__exact=val, col__contains=text, col__sort=desc)"`
 	Page       int               `json:"page,omitzero" jsonschema:"1-based result page" uai:"min=1;max=1000"`
 	PageSize   int               `json:"page_size,omitzero" jsonschema:"Rows per page (1-100)" uai:"min=1;max=100"`
 }

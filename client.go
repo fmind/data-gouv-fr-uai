@@ -9,7 +9,7 @@ import (
 
 // Version is the single source of truth for the SDK User-Agent, CLI version,
 // and generated plugin.json manifest version.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // Official data.gouv.fr upstream API bases, secret key, and download ceiling.
 const (

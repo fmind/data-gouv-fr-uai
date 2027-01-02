@@ -3,8 +3,8 @@ module github.com/fmind/data-gouv-fr-uai
 go 1.27
 
 require (
-	github.com/fmind/uai v0.4.0
-	github.com/fmind/uai/surfaces v0.4.0
+	github.com/fmind/uai v0.6.0
+	github.com/fmind/uai/surfaces v0.6.0
 )
 
 require (

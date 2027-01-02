@@ -104,7 +104,7 @@ run = [
 [tasks.test]
 description = "Run offline tests with race detection and coverage"
 env.TZ = "UTC"
-run = "go test -race -shuffle=on -cover ./..."
+run = "go test -race -shuffle=on -coverpkg=./... -cover ./..."
 
 [tasks.upgrade]
 description = "Upgrade mise tools, Go deps, Go tools, GitHub Actions SHAs, and dprint plugins"

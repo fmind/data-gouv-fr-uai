@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.1.0/plugin.schema.json",
   "name": "data-gouv-fr",
   "displayName": "data.gouv.fr UAI",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Universal Agent Interface for France's data.gouv.fr open-data platform",
   "author": {
     "name": "Médéric Hurier (Fmind)",

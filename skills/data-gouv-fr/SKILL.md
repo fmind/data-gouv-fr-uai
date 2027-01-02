@@ -31,7 +31,7 @@ data-gouv-fr datasets search --q "dvf" --file-format csv --sort -last_update --f
 ```bash
 data-gouv-fr datasets get --id <dataset-id> --fields id,title,resources,resource_count
 data-gouv-fr tabular profile --resource-id <resource-id>
-data-gouv-fr tabular query --resource-id <resource-id> --fields commune,valeur --page-size 20
+data-gouv-fr tabular query --resource-id <resource-id> --filters code_commune__exact=75056 --filters date_publication__sort=desc --fields commune,valeur --page-size 20
 ```
 
 ### 3. Download a resource file locally
