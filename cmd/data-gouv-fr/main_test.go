@@ -56,8 +56,12 @@ func newFakeUpstream(tb testing.TB) *fakeUpstream {
 	f.tabular = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		f.sawTabularKey = r.Header.Get("X-Api-Key")
 		w.Header().Set("Content-Type", "application/json")
-		if r.URL.Path == "/api/resources/11111111-1111-1111-1111-111111111111/data/" {
+		switch r.URL.Path {
+		case "/api/resources/11111111-1111-1111-1111-111111111111/data/":
 			_, _ = w.Write([]byte(`{"meta":{"total":1},"data":[{"commune":"Paris","code_commune":"75056"}]}`))
+			return
+		case "/api/resources/11111111-1111-1111-1111-111111111111/profile/":
+			_, _ = w.Write([]byte(`{"dataset_id":"dvf-2026","profile":{"header":["code_commune","commune"],"encoding":"UTF-8","separator":",","total_lines":1,"columns":{"code_commune":{"score":1.0,"format":"string","python_type":"string"},"commune":{"score":1.0,"format":"string","python_type":"string"}}}}`))
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)
@@ -128,8 +132,17 @@ func TestAllSurfacesAndManifestZeroDrift(t *testing.T) {
 		return code, out.String(), errBuf.String()
 	}
 
+	if code, out, errOut := runCLI("datasets", "search", "--tag", "dvf", "--file-format", "csv", "--sort", "-last_update", "--fields", "title"); code != uai.ExitOK || !strings.Contains(out, "Demandes de valeurs foncieres") {
+		t.Fatalf("CLI datasets search with filters failed: code=%d out=%s err=%s", code, out, errOut)
+	}
+	if code, out, errOut := runCLI("tabular", "profile", "--resource-id", "11111111-1111-1111-1111-111111111111", "--fields", "total_lines,columns"); code != uai.ExitOK || !strings.Contains(out, `"total_lines":1`) || !strings.Contains(out, `"code_commune"`) || strings.Contains(out, `"encoding"`) {
+		t.Fatalf("CLI tabular profile with --fields failed: code=%d out=%s err=%s", code, out, errOut)
+	}
 	if code, out, errOut := runCLI("tabular", "query", "--resource-id", "11111111-1111-1111-1111-111111111111", "--filters", "code_commune=75056", "--fields", "commune"); code != uai.ExitOK || !strings.Contains(out, `"commune":"Paris"`) || strings.Contains(out, `"code_commune"`) {
 		t.Fatalf("CLI tabular query with --fields failed: code=%d out=%s err=%s", code, out, errOut)
+	}
+	if code, out, errOut := runCLI("resources", "list", "--dataset-id", "dvf-2026", "--fields", "id,format"); code != uai.ExitOK || !strings.Contains(out, `"id":"res-csv-1"`) || !strings.Contains(out, `"format":"csv"`) || strings.Contains(out, `"title"`) {
+		t.Fatalf("CLI resources list with --fields failed: code=%d out=%s err=%s", code, out, errOut)
 	}
 	if code, out, errOut := runCLI("resources", "download", "--dataset-id", "dvf-2026", "--resource-id", "res-csv-1", "--output", "dvf.csv", "--dry-run"); code != uai.ExitOK || !strings.Contains(out, `"dry_run":true`) {
 		t.Fatalf("CLI dry-run download failed: code=%d out=%s err=%s", code, out, errOut)
@@ -186,7 +199,9 @@ func TestAllSurfacesAndManifestZeroDrift(t *testing.T) {
 		ProbePaths: []string{
 			"/.well-known/agent-skills/data-gouv-fr/SKILL.md",
 			"/v1/prompts/dataset-audit",
-			"/v1/datasets?q=dvf&fields=title",
+			"/v1/datasets?q=dvf&file_format=csv&sort=-last_update&fields=title",
+			"/v1/resources/dvf-2026?fields=id,format",
+			"/v1/tabular/11111111-1111-1111-1111-111111111111/profile?fields=total_lines,columns",
 			"/v1/tabular/11111111-1111-1111-1111-111111111111?filters%5Bcode_commune%5D=75056&fields=commune",
 		},
 	})

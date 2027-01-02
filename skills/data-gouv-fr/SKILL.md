@@ -1,23 +1,57 @@
 ---
 name: data-gouv-fr
-description: Search French open datasets on data.gouv.fr, inspect resources, query Tabular API rows, and download files safely via CLI, MCP, or HTTP.
+description: "Search French open datasets on data.gouv.fr, inspect resources, query tabular rows, and download files locally."
+license: MIT
 ---
 
-# data.gouv.fr Agent Skill
+# data.gouv.fr
 
-Use `data-gouv-fr` to search datasets on France's official open-data portal (`www.data.gouv.fr`), inspect resource metadata, query structured CSV/Parquet rows on `tabular-api.data.gouv.fr`, and download resource files safely on local CLI or `mcp stdio`.
+Query France's official open-data portal through deterministic JSON commands instead of scraping web pages or downloading large files upfront.
 
-## Recommended Workflow
+Use the CLI or MCP stdio when you need local downloads, and query the Tabular API first whenever a slice of rows is enough.
 
-1. **Discover schemas live**: Run `data-gouv-fr schema` (or `data-gouv-fr schema --group datasets` / `data-gouv-fr schema <op-id>`) for exact flags, filters, and output contracts.
-2. **Search datasets with compact field masks**: `data-gouv-fr datasets search --q "dvf" --fields id,title,organization,last_modified --page-size 10`
-3. **Inspect one dataset and its resources**: `data-gouv-fr datasets get --id <dataset-id> --fields id,title,resources,resource_count`
-4. **Query tabular rows directly without downloading large CSVs**: `data-gouv-fr tabular query --resource-id <resource-id> --fields commune,valeur --page-size 20` (supports `--jsonl --all-pages`)
-5. **Download a resource file locally (0600, os.Root confined)**: `data-gouv-fr resources download --dataset-id <dataset-id> --resource-id <resource-id> --output data/export.csv`
+## Workflow
 
-## Domain Quirks & Security
+### 1. Discover schemas and search datasets
 
-- **Truncated resource lists**: `datasets get` displays at most 10 normalized resources (`resources_truncated: true` when more exist), while `resources download` still resolves any resource ID from the full upstream dataset payload.
-- **Tabular availability**: Only CSV and Parquet resources indexed by data.gouv.fr's Tabular API return rows on `tabular query`; other formats return `not_found` (exit `5`) and require `resources download`.
-- **Origin-pinned credentials**: Catalog endpoints work anonymously. Set `DATA_GOUV_API_KEY` (env or `0600` XDG secret file, never CLI flags) only when higher Catalog quotas are needed; it stays strictly pinned to `www.data.gouv.fr` and is never sent to `tabular-api.data.gouv.fr` or download hosts.
-- **Local-only downloads**: `resources download` writes to local disk via `os.Root` and is intentionally excluded from remote `api agent` and `mcp http` servers.
+- Check live operations and flags with `data-gouv-fr schema` before guessing parameters.
+- Search datasets with `--fields`, optional `--organization`, `--tag`, `--file-format`, and `--sort`, and a small `--page-size`.
+
+```bash
+data-gouv-fr schema
+data-gouv-fr schema --group datasets
+data-gouv-fr datasets search --q "dvf" --file-format csv --sort -last_update --fields id,title,organization,organization_id,last_modified --page-size 10
+```
+
+### 2. Inspect a dataset, profile columns, and query rows
+
+- Fetch one dataset by ID or slug to check its freshness and available resources.
+- Inspect columns and row count with `tabular profile` before querying rows with `tabular query`.
+
+```bash
+data-gouv-fr datasets get --id <dataset-id> --fields id,title,resources,resource_count
+data-gouv-fr tabular profile --resource-id <resource-id>
+data-gouv-fr tabular query --resource-id <resource-id> --fields commune,valeur --page-size 20
+```
+
+### 3. Download a resource file locally
+
+- Preview the target path with `--dry-run` before writing a file to disk.
+- Download full or non-tabular resources to a relative path inside the working directory.
+
+```bash
+data-gouv-fr resources download --dataset-id <dataset-id> --resource-id <resource-id> --output data/export.csv --dry-run
+data-gouv-fr resources download --dataset-id <dataset-id> --resource-id <resource-id> --output data/export.csv
+```
+
+## Gotchas
+
+- **Truncated resource lists**: Dataset responses cap listed resources at 10, so use `data-gouv-fr resources list --dataset-id <dataset-id>` to browse or filter the full list.
+- **Tabular API coverage**: Only indexed CSV and Parquet resources support `tabular profile` and `tabular query`, while other formats return exit `5` and require a local download.
+- **Optional Catalog API key**: Anonymous access works by default, and optional `DATA_GOUV_API_KEY` stays pinned to the Catalog API (set via env or XDG secret file, never flags).
+- **Local-only downloads**: Remote HTTP and remote MCP servers hide `resources download` so they never write to server disk.
+
+## Documentation
+
+- [data-gouv-fr-uai repository](https://github.com/fmind/data-gouv-fr-uai)
+- [data.gouv.fr portal](https://www.data.gouv.fr)

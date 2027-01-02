@@ -1,37 +1,36 @@
 # AGENTS.md
 
-`github.com/fmind/data-gouv-fr-uai` is the reference Universal Agent Interface (UAI) repository for France's `data.gouv.fr` Catalog API v1, Tabular API, and confined resource downloads.
+`data-gouv-fr-uai` wraps France's open-data portal once in Go and projects a Go SDK, agent-first CLI, MCP server, HTTP API, skill, prompts, and plugin manifests.
 
-It models domain logic once in a pure Go SDK organized by resource group and projects CLI, stateless MCP, curated HTTP (`api-agent`), Skills, Prompts, and Agent Plugins from one static binary, leaving shared transport hardening and framework claims to `github.com/fmind/uai`.
+It serves as the reference adapter for Universal Agent Interface (`github.com/fmind/uai`), leaving shared transport hardening and framework claims to that core repository.
 
 ## Principles
 
-- **Pure SDK isolation**: Keep root `datagouv` free of `github.com/fmind/uai/surfaces`, splitting operations by domain group (`datasets.go`, `tabular.go`, `resources.go`) with matching `internal/app/<group>.go` registrars via `app.Group(...)`.
-- **Strict origin isolation**: Pin optional `DATA_GOUV_API_KEY` exclusively to `www.data.gouv.fr` via `httpclient.NewForOrigin`. Never forward credentials to `tabular-api.data.gouv.fr` or download hosts.
-- **Local-only confined downloads**: Stream downloads inside `os.Root` (`0600`, atomic overwrite, size caps) and keep `resources.download` marked `LocalOnly: true` so it never writes server disk over remote `api agent` or `mcp http`.
-- **Single version source**: Keep `const Version` in `client.go` as the sole version source for `User-Agent`, `cmd/data-gouv-fr`, tests, and `plugin.json` (verified in CD via `manifest check --expect-version`).
-- **Fail-closed contracts**: Validate SDK inputs via `uai.ValidateInput`, reject path traversal and null upstream payloads, and keep `plugin.json` and `mcp.json` byte-identical via `mise run manifests`.
-- **Hermetic cross-platform builds**: Keep builds `CGO_ENABLED=0`, offline tests deterministic via `surfaces/uaitest` and local `httptest` doubles, and CI green across Linux, macOS, and Windows.
-- **One owner for docs**: Keep [README.md](README.md) user-facing, [SECURITY.md](SECURITY.md) for trust boundaries, `mise.toml` for tasks and pins, and `data-gouv-fr schema` as the live operation catalog.
+- **Keep the SDK pure**: Keep the root Go package free of CLI, MCP, and HTTP server dependencies so library callers stay lean.
+- **Isolate upstream origins**: Pin optional Catalog credentials strictly to the Catalog API and never forward them to Tabular or download hosts.
+- **Confine downloads locally**: Keep file downloads local-only and confined to the target directory so remote servers never write to disk.
+- **Validate at the boundary**: Fail closed on malformed inputs, unsafe paths, and unexpected upstream payloads across SDK and projected surfaces.
+- **Single version and manifest truth**: Track one package version and regenerate plugin and MCP manifests instead of hand-editing them.
+- **Keep tests offline and portable**: Verify every surface deterministically against local doubles across Linux, macOS, and Windows.
+- **One owner for docs**: Keep [README.md](README.md) for humans, [SECURITY.md](SECURITY.md) for trust boundaries, `mise.toml` for tasks, and live `schema` output for operation contracts.
 
 ## Commands
 
-- **Install & hooks**: `mise run install` (downloads Go modules and installs Lefthook hooks).
-- **Full offline gate**: `mise run all` (runs `check` and `test` in parallel, then `build`). List tasks via `mise tasks`.
-- **Format sources**: `mise run format` (runs `golangci-lint fmt` and `dprint fmt`).
-- **Focused checks & tests**: `mise run check` (includes `goreleaser check`), `mise run test`, or `go test -race ./...`.
-- **Regenerate manifests**: `mise run manifests` (updates `plugin.json` and `mcp.json` from `datagouv.Version`).
-- **Online security audit**: `mise run secure` (runs `govulncheck`, `mise audit`, `arbitre --online=strict`, and online `lychee`).
+- **Install & format**: `mise run install` (modules and Git hooks) and `mise run format` (Go, docs, and configs).
+- **Offline CI gate**: `mise run all` (runs `check`, `test`, and `build`). List tasks via `mise tasks`.
+- **Focused test**: `go test -race -count=1 ./...`
+- **Regenerate manifests**: `mise run manifests` (refreshes `plugin.json` and `mcp.json`).
+- **Online audit**: `mise run secure` (runs vulnerability, link, and workflow audits).
+- **Pre-release**: Bump `Version` in `client.go`, run `mise run manifests` and `mise run all`, then push a signed `vX.Y.Z` tag.
 
 ## Layout
 
-- **`client.go`, `datasets.go`, `tabular.go`, `resources.go`, `embeds.go`**: Pure Go `datagouv` SDK, single `Version`, origin-pinned transports, confined downloads, and embedded `skills/` and `prompts/`.
-- **`internal/app/` & `cmd/data-gouv-fr/`**: Slim `app.go` plus per-group registrars (`datasets.go`, `tabular.go`, `resources.go`), one-line `surfaces.Main` entrypoint, and `uaitest` conformance suite.
-- **`skills/data-gouv-fr/SKILL.md` & `prompts/`**: Canonical single-file Agent Skill and reusable prompt templates.
-- **`plugin.json` & `mcp.json`**: Deterministic Agent Plugin and MCP manifests generated by `uai/manifest`.
-- **Docs, policies & tooling**: [README.md](README.md), [SECURITY.md](SECURITY.md), `fmind/.github` (org defaults), `mise.toml`, `.goreleaser.yaml`, `lefthook.yml`, `.github/workflows/`.
+- **Root package (`.`)**: Pure Go `datagouv` SDK (`client.go`, `datasets.go`, `tabular.go`, `resources.go`), package docs (`doc.go`), and embedded assets (`embeds.go`).
+- **`internal/app/` & `cmd/data-gouv-fr/`**: Per-group UAI operation wiring, CLI entrypoint, and cross-surface conformance tests.
+- **`skills/` & `prompts/`**: Canonical Agent Skill (`skills/data-gouv-fr/SKILL.md`) and reusable prompt templates.
+- **Generated manifests**: Deterministic `plugin.json` and `mcp.json` (never hand-edit).
+- **Docs & tooling**: [README.md](README.md), [SECURITY.md](SECURITY.md), `mise.toml`, `.goreleaser.yaml`, `lefthook.yml`, `.github/workflows/`.
 
 ## Gotchas
 
-- **Release version bump**: Update `const Version` in `client.go` and run `mise run manifests` before tagging; CD verifies `manifest check --dir . --expect-version`.
-- **Resource cap vs downloads**: Dataset metadata responses cap displayed resources at 10, so `DownloadResource` resolves target URLs from the full raw upstream dataset payload.
+- **Displayed resource cap**: Dataset responses cap listed resources at 10, while `resources list` and `resources download` read the full upstream payload.
